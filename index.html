@@ -209,4 +209,493 @@
       </table>
     </div>
 
-    <h2 class="section-title">Pemasukan Lain (Saldo Awal, Tamu,
+    <h2 class="section-title">Pemasukan Lain (Saldo Awal, Tamu, dll.)</h2>
+
+    <form class="expense-form" id="incomeForm" hidden>
+      <input id="incTanggal" type="date" required />
+      <select id="incKategori">
+        <option value="Saldo Awal">Saldo Awal</option>
+        <option value="Tamu">Tamu</option>
+        <option value="Sponsor">Sponsor</option>
+        <option value="Lainnya">Lainnya</option>
+      </select>
+      <input id="incKet" type="text" placeholder="Contoh: Sisa kas 2026 / patungan tamu" required />
+      <input id="incNominal" type="text" inputmode="numeric" placeholder="Nominal (Rp)" required />
+      <button type="submit">Tambah Pemasukan</button>
+    </form>
+
+    <div class="table-box">
+      <table>
+        <thead>
+          <tr>
+            <th class="left">Tanggal</th>
+            <th class="left">Kategori</th>
+            <th class="left">Keterangan</th>
+            <th class="num">Nominal</th>
+            <th id="thIncAksi" hidden>Aksi</th>
+          </tr>
+        </thead>
+        <tbody id="incBody"></tbody>
+      </table>
+    </div>
+
+    <h2 class="section-title">Pengeluaran (Lapangan, Cock, dll.)</h2>
+
+    <form class="expense-form" id="expenseForm" hidden>
+      <input id="expTanggal" type="date" required />
+      <select id="expKategori">
+        <option value="Lapangan">Lapangan</option>
+        <option value="Shuttlecock">Shuttlecock</option>
+        <option value="Lainnya">Lainnya</option>
+      </select>
+      <input id="expKet" type="text" placeholder="Contoh: Sewa 2 jam GOR / 2 slop cock" required />
+      <input id="expNominal" type="text" inputmode="numeric" placeholder="Nominal (Rp)" required />
+      <button type="submit">Tambah Pengeluaran</button>
+    </form>
+
+    <div class="table-box">
+      <table>
+        <thead>
+          <tr>
+            <th class="left">Tanggal</th>
+            <th class="left">Kategori</th>
+            <th class="left">Keterangan</th>
+            <th class="num">Nominal</th>
+            <th id="thExpAksi" hidden>Aksi</th>
+          </tr>
+        </thead>
+        <tbody id="expBody"></tbody>
+      </table>
+    </div>
+  </div>
+
+  <script>
+    const SUPABASE_URL = "https://obdinnsgyqqmtauvcqxx.supabase.co";
+    const SUPABASE_ANON_KEY = "sb_publishable_RYWjaMC-juIgqWM2nF9BWQ_gKByOkzq";
+    const PESERTA = [
+      "Asriyansah", "Barata Jati", "Bahroni", "Febby", "Heni", "Salsa",
+      "Zhaki", "Harfin", "Rifqy", "Lamhot", "Devid", "Maysel"
+    ];
+    const BULAN = ["Jan", "Feb", "Mar", "Apr", "Mei", "Jun", "Jul", "Agu", "Sep", "Okt", "Nov", "Des"];
+    const URUTAN = ["Belum", "Lunas"];
+
+    const db = window.supabase
+      ? window.supabase.createClient(SUPABASE_URL, SUPABASE_ANON_KEY)
+      : null;
+    const state = new Map();
+    const dirty = new Map();
+    let incomes = [];
+    let expenses = [];
+    let user = null;
+
+    const keyOf = (p, b) => `${p}__${b}`;
+    const parseRibuan = (v) => Number(String(v).replace(/\D/g, "")) || 0;
+    const getNominal = () => parseRibuan(document.getElementById("nominal").value);
+    const rp = (n) => (n < 0 ? "-Rp" : "Rp") + Math.abs(Number(n)).toLocaleString("id-ID");
+
+    function bindRibuanInput(el, onChange) {
+      el.oninput = () => {
+        const digits = el.value.replace(/\D/g, "");
+        el.value = digits ? Number(digits).toLocaleString("id-ID") : "";
+        if (onChange) onChange();
+      };
+    }
+
+    function updateSaveBtn() {
+      const btn = document.getElementById("btnSave");
+      btn.hidden = !user;
+      btn.disabled = !user || dirty.size === 0;
+      btn.textContent = dirty.size ? `Simpan Perubahan (${dirty.size})` : "Simpan Perubahan";
+    }
+
+    function setAuthUI() {
+      const loggedIn = Boolean(user);
+      document.getElementById("modeBadge").textContent = loggedIn ? `Bendahara: ${user.email}` : "Mode Lihat";
+      document.getElementById("email").hidden = loggedIn;
+      document.getElementById("password").hidden = loggedIn;
+      document.querySelector('#loginForm button[type="submit"]').hidden = loggedIn;
+      document.getElementById("btnLogout").hidden = !loggedIn;
+      document.getElementById("incomeForm").hidden = !loggedIn;
+      document.getElementById("thIncAksi").hidden = !loggedIn;
+      document.getElementById("expenseForm").hidden = !loggedIn;
+      document.getElementById("thExpAksi").hidden = !loggedIn;
+      updateSaveBtn();
+    }
+
+    function renderLogTable(tbodyEl, rows, emptyText, onDelete) {
+      tbodyEl.innerHTML = "";
+      if (!rows.length) {
+        const cols = user ? 5 : 4;
+        tbodyEl.innerHTML = `<tr><td colspan="${cols}" class="msg">${emptyText}</td></tr>`;
+        return;
+      }
+
+      for (const item of rows) {
+        const tr = document.createElement("tr");
+        const tdTgl = document.createElement("td");
+        tdTgl.className = "left";
+        tdTgl.textContent = item.tanggal;
+
+        const tdKat = document.createElement("td");
+        tdKat.className = "left";
+        tdKat.textContent = item.kategori;
+
+        const tdKet = document.createElement("td");
+        tdKet.className = "left";
+        tdKet.textContent = item.keterangan;
+
+        const tdNom = document.createElement("td");
+        tdNom.className = "num";
+        tdNom.textContent = rp(item.nominal);
+
+        tr.append(tdTgl, tdKat, tdKet, tdNom);
+
+        if (user) {
+          const tdAksi = document.createElement("td");
+          const btnDel = document.createElement("button");
+          btnDel.type = "button";
+          btnDel.className = "danger";
+          btnDel.textContent = "Hapus";
+          btnDel.onclick = () => onDelete(item.id);
+          tdAksi.appendChild(btnDel);
+          tr.appendChild(tdAksi);
+        }
+        tbodyEl.appendChild(tr);
+      }
+    }
+
+    async function loadData() {
+      if (!db) {
+        document.getElementById("info").textContent = "Library Supabase gagal dimuat.";
+        return;
+      }
+      dirty.clear();
+      updateSaveBtn();
+      const tahun = Number(document.getElementById("tahun").value);
+      document.getElementById("info").textContent = "Memuat...";
+
+      const [resIuran, resInc, resExp] = await Promise.all([
+        db.from("iuran_badminton").select("peserta, bulan, status").eq("tahun", tahun),
+        db.from("pemasukan_badminton")
+          .select("id, tanggal, kategori, keterangan, nominal")
+          .eq("tahun", tahun)
+          .order("tanggal", { ascending: false })
+          .order("id", { ascending: false }),
+        db.from("pengeluaran_badminton")
+          .select("id, tanggal, kategori, keterangan, nominal")
+          .eq("tahun", tahun)
+          .order("tanggal", { ascending: false })
+          .order("id", { ascending: false }),
+      ]);
+
+      if (resIuran.error || resInc.error || resExp.error) {
+        const msg = resIuran.error?.message || resInc.error?.message || resExp.error?.message;
+        document.getElementById("info").textContent = "Gagal muat: " + msg;
+        return;
+      }
+
+      state.clear();
+      for (const row of resIuran.data) {
+        state.set(keyOf(row.peserta, row.bulan), row.status === "Lunas" ? "Lunas" : "Belum");
+      }
+      incomes = resInc.data;
+      expenses = resExp.data;
+      document.getElementById("info").textContent = `Tersinkron (${tahun})`;
+      render();
+    }
+
+    function cycleStatus(peserta, bulan) {
+      if (!user) return;
+      const k = keyOf(peserta, bulan);
+      const current = state.get(k) || "Belum";
+      const next = URUTAN[(URUTAN.indexOf(current) + 1) % URUTAN.length];
+
+      state.set(k, next);
+      dirty.set(k, { peserta, bulan, status: next });
+      updateSaveBtn();
+      render();
+      document.getElementById("authMsg").textContent = `${dirty.size} perubahan belum disimpan.`;
+    }
+
+    async function deleteIncome(id) {
+      if (!user || !db) return;
+      const { error } = await db.from("pemasukan_badminton").delete().eq("id", id);
+      if (error) {
+        document.getElementById("authMsg").textContent = "Gagal hapus: " + error.message;
+        return;
+      }
+      incomes = incomes.filter((x) => x.id !== id);
+      document.getElementById("authMsg").textContent = "Pemasukan dihapus.";
+      render();
+    }
+
+    async function deleteExpense(id) {
+      if (!user || !db) return;
+      const { error } = await db.from("pengeluaran_badminton").delete().eq("id", id);
+      if (error) {
+        document.getElementById("authMsg").textContent = "Gagal hapus: " + error.message;
+        return;
+      }
+      expenses = expenses.filter((x) => x.id !== id);
+      document.getElementById("authMsg").textContent = "Pengeluaran dihapus.";
+      render();
+    }
+
+    function render() {
+      const nominal = getNominal();
+      document.getElementById("theadRow").innerHTML =
+        `<th class="name">Peserta</th>` +
+        BULAN.map((b) => `<th>${b}</th>`).join("") +
+        `<th>Bayar</th>`;
+
+      const tbody = document.getElementById("tbody");
+      tbody.innerHTML = "";
+      let totalLunas = 0;
+
+      for (const p of PESERTA) {
+        const tr = document.createElement("tr");
+        const tdName = document.createElement("td");
+        tdName.className = "name";
+        tdName.textContent = p;
+        tr.appendChild(tdName);
+
+        let lunas = 0;
+        for (const b of BULAN) {
+          const st = state.get(keyOf(p, b)) === "Lunas" ? "Lunas" : "Belum";
+          if (st === "Lunas") lunas++;
+
+          const td = document.createElement("td");
+          const btn = document.createElement("button");
+          btn.type = "button";
+          btn.className = `pill ${st}${dirty.has(keyOf(p, b)) ? " dirty" : ""}`;
+          btn.textContent = st;
+          btn.disabled = !user;
+          btn.onclick = () => cycleStatus(p, b);
+          td.appendChild(btn);
+          tr.appendChild(td);
+        }
+
+        totalLunas += lunas;
+        const tdBayar = document.createElement("td");
+        tdBayar.className = "num";
+        tdBayar.textContent = rp(lunas * nominal);
+        tr.append(tdBayar);
+        tbody.appendChild(tr);
+      }
+
+      const totalIuran = totalLunas * nominal;
+      const totalIncLain = incomes.reduce((sum, x) => sum + Number(x.nominal || 0), 0);
+      const totalMasuk = totalIuran + totalIncLain;
+      const totalKeluar = expenses.reduce((sum, x) => sum + Number(x.nominal || 0), 0);
+      const saldo = totalMasuk - totalKeluar;
+
+      const saldoEl = document.getElementById("saldoSaatIni");
+      saldoEl.textContent = rp(saldo);
+      saldoEl.classList.toggle("neg", saldo < 0);
+      document.getElementById("saldoBreakdown").textContent =
+        `Iuran ${rp(totalIuran)} + Lain ${rp(totalIncLain)} − Keluar ${rp(totalKeluar)}`;
+
+      renderLogTable(
+        document.getElementById("incBody"),
+        incomes,
+        "Belum ada pemasukan lain di tahun ini.",
+        deleteIncome
+      );
+      renderLogTable(
+        document.getElementById("expBody"),
+        expenses,
+        "Belum ada pengeluaran di tahun ini.",
+        deleteExpense
+      );
+    }
+
+    document.getElementById("incomeForm").onsubmit = async (e) => {
+      e.preventDefault();
+      if (!user || !db) return;
+      const tahun = Number(document.getElementById("tahun").value);
+      const tanggal = document.getElementById("incTanggal").value;
+      const kategori = document.getElementById("incKategori").value;
+      const keterangan = document.getElementById("incKet").value.trim();
+      const nominal = parseRibuan(document.getElementById("incNominal").value);
+
+      if (!nominal) {
+        document.getElementById("authMsg").textContent = "Nominal pemasukan harus lebih dari 0.";
+        return;
+      }
+
+      const { data, error } = await db
+        .from("pemasukan_badminton")
+        .insert({ tahun, tanggal, kategori, keterangan, nominal })
+        .select("id, tanggal, kategori, keterangan, nominal")
+        .single();
+
+      if (error) {
+        document.getElementById("authMsg").textContent = "Gagal tambah pemasukan: " + error.message;
+        return;
+      }
+
+      incomes.unshift(data);
+      document.getElementById("incKet").value = "";
+      document.getElementById("incNominal").value = "";
+      document.getElementById("authMsg").textContent = `Pemasukan dicatat (${rp(nominal)}).`;
+      render();
+    };
+
+    document.getElementById("expenseForm").onsubmit = async (e) => {
+      e.preventDefault();
+      if (!user || !db) return;
+      const tahun = Number(document.getElementById("tahun").value);
+      const tanggal = document.getElementById("expTanggal").value;
+      const kategori = document.getElementById("expKategori").value;
+      const keterangan = document.getElementById("expKet").value.trim();
+      const nominal = parseRibuan(document.getElementById("expNominal").value);
+
+      if (!nominal) {
+        document.getElementById("authMsg").textContent = "Nominal pengeluaran harus lebih dari 0.";
+        return;
+      }
+
+      const { data, error } = await db
+        .from("pengeluaran_badminton")
+        .insert({ tahun, tanggal, kategori, keterangan, nominal })
+        .select("id, tanggal, kategori, keterangan, nominal")
+        .single();
+
+      if (error) {
+        document.getElementById("authMsg").textContent = "Gagal tambah pengeluaran: " + error.message;
+        return;
+      }
+
+      expenses.unshift(data);
+      document.getElementById("expKet").value = "";
+      document.getElementById("expNominal").value = "";
+      document.getElementById("authMsg").textContent = `Pengeluaran dicatat (${rp(nominal)}).`;
+      render();
+    };
+
+    document.getElementById("loginForm").onsubmit = async (e) => {
+      e.preventDefault();
+      if (!db) return;
+      const email = document.getElementById("email").value.trim();
+      const password = document.getElementById("password").value;
+      const { data, error } = await db.auth.signInWithPassword({ email, password });
+      if (error) {
+        document.getElementById("authMsg").textContent = "Login gagal: " + error.message;
+        return;
+      }
+      user = data.user;
+      document.getElementById("password").value = "";
+      document.getElementById("authMsg").textContent = "Siap edit.";
+      setAuthUI();
+      render();
+    };
+
+    document.getElementById("btnLogout").onclick = async () => {
+      if (db) await db.auth.signOut();
+      user = null;
+      dirty.clear();
+      document.getElementById("authMsg").textContent = "Sudah keluar.";
+      setAuthUI();
+      render();
+    };
+
+    document.getElementById("btnWa").onclick = async () => {
+      const tahun = document.getElementById("tahun").value;
+      const nominal = getNominal();
+      const lines = [`*Rekap Iuran Badminton Culinary & Sports ${tahun}*`];
+      let totalLunas = 0;
+
+      for (const p of PESERTA) {
+        let lunas = 0;
+        for (const b of BULAN) {
+          if (state.get(keyOf(p, b)) === "Lunas") lunas++;
+        }
+        totalLunas += lunas;
+        lines.push(`- ${p}: ${lunas} bln lunas (${rp(lunas * nominal)})`);
+      }
+
+      const totalIuran = totalLunas * nominal;
+      const totalIncLain = incomes.reduce((sum, x) => sum + Number(x.nominal || 0), 0);
+      const totalMasuk = totalIuran + totalIncLain;
+      const totalKeluar = expenses.reduce((sum, x) => sum + Number(x.nominal || 0), 0);
+      lines.push(`\nIuran: ${rp(totalIuran)}`);
+      lines.push(`Pemasukan Lain: ${rp(totalIncLain)}`);
+      lines.push(`Keluar: ${rp(totalKeluar)}`);
+      lines.push(`*Saldo Saat Ini: ${rp(totalMasuk - totalKeluar)}*`);
+
+      await navigator.clipboard.writeText(lines.join("\n"));
+      document.getElementById("info").textContent = "Ringkasan WA disalin.";
+    };
+
+    document.getElementById("btnSave").onclick = async () => {
+      if (!user || !dirty.size || !db) return;
+      const tahun = Number(document.getElementById("tahun").value);
+      const btn = document.getElementById("btnSave");
+      btn.disabled = true;
+
+      const rows = [...dirty.values()].map((item) => ({ tahun, ...item }));
+      const { error } = await db
+        .from("iuran_badminton")
+        .upsert(rows, { onConflict: "tahun,peserta,bulan" });
+
+      if (error) {
+        document.getElementById("authMsg").textContent = "Gagal simpan: " + error.message;
+        updateSaveBtn();
+        return;
+      }
+
+      dirty.clear();
+      updateSaveBtn();
+      render();
+      document.getElementById("authMsg").textContent = `${rows.length} perubahan tersimpan.`;
+    };
+
+    let lastTahun = document.getElementById("tahun").value;
+    document.getElementById("tahun").onchange = (e) => {
+      if (dirty.size && !confirm("Ada perubahan belum disimpan. Buang dan ganti tahun?")) {
+        e.target.value = lastTahun;
+        return;
+      }
+      lastTahun = e.target.value;
+      loadData();
+    };
+
+    window.onbeforeunload = (e) => {
+      if (dirty.size) {
+        e.preventDefault();
+        e.returnValue = "";
+      }
+    };
+
+    const today = new Date().toISOString().slice(0, 10);
+    bindRibuanInput(document.getElementById("nominal"), render);
+    bindRibuanInput(document.getElementById("incNominal"));
+    bindRibuanInput(document.getElementById("expNominal"));
+    document.getElementById("incTanggal").value = today;
+    document.getElementById("expTanggal").value = today;
+
+    render();
+    setAuthUI();
+
+    (async () => {
+      try {
+        if (!db) {
+          document.getElementById("info").textContent = "Library Supabase gagal dimuat.";
+          return;
+        }
+        const { data } = await db.auth.getSession();
+        user = data.session?.user || null;
+        setAuthUI();
+        render();
+        await loadData();
+      } catch (err) {
+        document.getElementById("info").textContent = "Error: " + (err?.message || err);
+      }
+    })();
+
+    if ("serviceWorker" in navigator) {
+      navigator.serviceWorker.register("./sw.js");
+    }
+  </script>
+</body>
+</html>
