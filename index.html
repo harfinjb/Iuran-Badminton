@@ -15,7 +15,6 @@
       --primary: #1f3a4d;
       --lunas-bg: #dff2e8; --lunas-fg: #1e603d;
       --belum-bg: #f9e1e1; --belum-fg: #8f2424;
-      --izin-bg: #fbf0d9;  --izin-fg: #8a5a10;
     }
     * { box-sizing: border-box; }
     body { margin: 0; font-family: system-ui, sans-serif; background: var(--bg); color: var(--ink); }
@@ -65,7 +64,6 @@
     .pill { border-radius: 6px; padding: 5px 8px; font-size: 12px; font-weight: 600; width: 62px; }
     .Lunas { background: var(--lunas-bg); color: var(--lunas-fg); }
     .Belum { background: var(--belum-bg); color: var(--belum-fg); }
-    .Izin  { background: var(--izin-bg);  color: var(--izin-fg); }
     .num { text-align: right; padding-right: 12px; font-variant-numeric: tabular-nums; }
   </style>
 </head>
@@ -147,7 +145,7 @@
       "Zhaki", "Harfin", "Rifqy", "Lamhot", "Devid", "Maysel"
     ];
     const BULAN = ["Jan", "Feb", "Mar", "Apr", "Mei", "Jun", "Jul", "Agu", "Sep", "Okt", "Nov", "Des"];
-    const URUTAN = ["Belum", "Lunas", "Izin"];
+    const URUTAN = ["Belum", "Lunas"];
 
     const db = supabase.createClient(SUPABASE_URL, SUPABASE_ANON_KEY);
     const state = new Map();
