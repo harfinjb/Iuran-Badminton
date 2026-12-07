@@ -23,9 +23,34 @@
       margin: 0;
       font-family: system-ui, sans-serif;
       color: var(--ink);
+      background: var(--bg);
+    }
+
+    .top {
       background:
-        linear-gradient(rgba(243, 246, 248, 0.78), rgba(243, 246, 248, 0.78)),
-        url("bg-grup.jpeg") center / cover no-repeat fixed;
+        linear-gradient(180deg, rgba(20, 38, 52, 0.42), rgba(20, 38, 52, 0.78)),
+        url("bg-grup.jpg") center 48% / cover no-repeat;
+      color: #fff;
+      padding: 18px 20px;
+      border-radius: 12px;
+      display: flex;
+      flex-wrap: wrap;
+      gap: 12px;
+      justify-content: space-between;
+      align-items: center;
+    }
+
+    @media (max-width: 640px) {
+      .top {
+        min-height: 195px;
+        align-items: flex-end;
+        padding: 14px;
+        background-position: center 46%;
+      }
+      .top h1 {
+        font-size: 18px;
+        text-shadow: 0 1px 4px rgba(0, 0, 0, 0.55);
+      }
     }
     .top h1 { margin: 0; font-size: 20px; }
     .top p { margin: 4px 0 0; font-size: 13px; opacity: .85; }
