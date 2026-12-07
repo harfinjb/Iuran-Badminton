@@ -60,8 +60,20 @@
     table { width: 100%; border-collapse: collapse; font-size: 13px; }
     th, td { border-bottom: 1px solid var(--line); padding: 8px 6px; text-align: center; white-space: nowrap; }
     th { background: #eaf0f4; color: var(--primary); }
-    td.name, th.name { text-align: left; padding-left: 12px; position: sticky; left: 0; background: var(--card); }
-    th.name { background: #eaf0f4; z-index: 2; }
+   td.name, th.name {
+      text-align: left;
+      padding-left: 12px;
+      padding-right: 10px;
+      position: sticky;
+      left: 0;
+      background: var(--card);
+      z-index: 3;
+      box-shadow: 2px 0 0 var(--line);
+    }
+    th.name {
+      background: #eaf0f4;
+      z-index: 4;
+    }
     td.left, th.left { text-align: left; padding-left: 12px; }
     .pill { border-radius: 6px; padding: 5px 8px; font-size: 12px; font-weight: 600; width: 62px; }
     .Lunas { background: var(--lunas-bg); color: var(--lunas-fg); }
