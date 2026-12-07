@@ -6,8 +6,6 @@
   <title>Iuran Badminton — Culinary and Sports</title>
   <script src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2"></script>
   <style>
-    input[type="number"], #nominal, #expNominal, #incNominal { width: 130px; }
-    #expKet, #incKet { flex: 1; min-width: 180px; }
     :root {
       --bg: #f3f6f8;
       --card: #ffffff;
@@ -34,8 +32,8 @@
     input, select, button {
       font: inherit; padding: 8px 10px; border-radius: 8px; border: 1px solid var(--line); background: #fff;
     }
-    input[type="number"], #nominal, #expNominal { width: 130px; }
-    #expKet { flex: 1; min-width: 180px; }
+    input[type="number"], #nominal, #expNominal, #incNominal { width: 130px; }
+    #expKet, #incKet { flex: 1; min-width: 180px; }
     button { background: var(--primary); color: #fff; border: none; cursor: pointer; font-weight: 600; }
     button.ghost { background: #e8eff3; color: var(--ink); }
     button.danger { background: var(--belum-bg); color: var(--belum-fg); padding: 4px 8px; font-size: 12px; }
@@ -74,7 +72,7 @@
     <div class="top">
       <div>
         <h1>Iuran Badminton — Culinary and Sports</h1>
-        <p>Semua anggota bisa lihat. Hanya bendahara yang login yang bisa ubah iuran dan pengeluaran.</p>
+        <p>Semua anggota bisa lihat. Hanya bendahara yang login yang bisa ubah kas.</p>
       </div>
       <div id="modeBadge" style="font-size:13px;font-weight:600;">Mode Lihat</div>
     </div>
@@ -97,7 +95,7 @@
     <div class="saldo-card">
       <div>
         <div class="saldo-label">Saldo Saat Ini</div>
-        <div class="saldo-sub" id="saldoBreakdown">Masuk Rp0 − Keluar Rp0</div>
+        <div class="saldo-sub" id="saldoBreakdown">Iuran Rp0 + Lain Rp0 − Keluar Rp0</div>
       </div>
       <strong class="saldo-val" id="saldoSaatIni">Rp0</strong>
     </div>
@@ -108,6 +106,7 @@
         <tbody id="tbody"></tbody>
       </table>
     </div>
+
     <h2 class="section-title">Pemasukan Lain (Saldo Awal, Tamu, dll.)</h2>
 
     <form class="expense-form" id="incomeForm" hidden>
@@ -137,6 +136,7 @@
         <tbody id="incBody"></tbody>
       </table>
     </div>
+
     <h2 class="section-title">Pengeluaran (Lapangan, Cock, dll.)</h2>
 
     <form class="expense-form" id="expenseForm" hidden>
@@ -168,42 +168,6 @@
   </div>
 
   <script>
-    document.getElementById("incomeForm").onsubmit = async (e) => {
-  e.preventDefault();
-  if (!user) return;
-  const tahun = Number(document.getElementById("tahun").value);
-  const tanggal = document.getElementById("incTanggal").value;
-  const kategori = document.getElementById("incKategori").value;
-  const keterangan = document.getElementById("incKet").value.trim();
-  const nominal = parseRibuan(document.getElementById("incNominal").value);
-
-  if (!nominal) {
-    document.getElementById("authMsg").textContent = "Nominal pemasukan harus lebih dari 0.";
-    return;
-  }
-
-  const { data, error } = await db
-    .from("pemasukan_badminton")
-    .insert({ tahun, tanggal, kategori, keterangan, nominal })
-    .select("id, tanggal, kategori, keterangan, nominal")
-    .single();
-
-  if (error) {
-    document.getElementById("authMsg").textContent = "Gagal tambah pemasukan: " + error.message;
-    return;
-  }
-
-  incomes.unshift(data);
-  document.getElementById("incKet").value = "";
-  document.getElementById("incNominal").value = "";
-  document.getElementById("authMsg").textContent = `Pemasukan dicatat (${rp(nominal)}).`;
-  render();
-};
-
-bindRibuanInput(document.getElementById("incNominal"));
-document.getElementById("incTanggal").value = new Date().toISOString().slice(0, 10);
-    document.getElementById("incomeForm").hidden = !loggedIn;
-    document.getElementById("thIncAksi").hidden = !loggedIn;
     const SUPABASE_URL = "https://obdinnsgyqqmtauvcqxx.supabase.co";
     const SUPABASE_ANON_KEY = "sb_publishable_RYWjaMC-juIgqWM2nF9BWQ_gKByOkzq";
     const PESERTA = [
@@ -215,6 +179,7 @@ document.getElementById("incTanggal").value = new Date().toISOString().slice(0, 
 
     const db = supabase.createClient(SUPABASE_URL, SUPABASE_ANON_KEY);
     const state = new Map();
+    let incomes = [];
     let expenses = [];
     let user = null;
 
@@ -238,103 +203,65 @@ document.getElementById("incTanggal").value = new Date().toISOString().slice(0, 
       document.getElementById("password").hidden = loggedIn;
       document.querySelector('#loginForm button[type="submit"]').hidden = loggedIn;
       document.getElementById("btnLogout").hidden = !loggedIn;
+      document.getElementById("incomeForm").hidden = !loggedIn;
+      document.getElementById("thIncAksi").hidden = !loggedIn;
       document.getElementById("expenseForm").hidden = !loggedIn;
       document.getElementById("thExpAksi").hidden = !loggedIn;
     }
-    async function deleteIncome(id) {
-      if (!user) return;
-      const { error } = await db.from("pemasukan_badminton").delete().eq("id", id);
-      if (error) {
-      document.getElementById("authMsg").textContent = "Gagal hapus: " + error.message;
-      return;
-  }
-  incomes = incomes.filter((x) => x.id !== id);
-  document.getElementById("authMsg").textContent = "Pemasukan dihapus.";
-  render();
-}
-    async function loadData() {
-      const [resIuran, resInc, resExp] = await Promise.all([
-  db.from("iuran_badminton").select("peserta, bulan, status").eq("tahun", tahun),
-  db.from("pemasukan_badminton")
-    .select("id, tanggal, kategori, keterangan, nominal")
-    .eq("tahun", tahun)
-    .order("tanggal", { ascending: false })
-    .order("id", { ascending: false }),
-  db.from("pengeluaran_badminton")
-    .select("id, tanggal, kategori, keterangan, nominal")
-    .eq("tahun", tahun)
-    .order("tanggal", { ascending: false })
-    .order("id", { ascending: false }),
-]);
 
-if (resIuran.error || resInc.error || resExp.error) {
-  const msg = resIuran.error?.message || resInc.error?.message || resExp.error?.message;
-  document.getElementById("info").textContent = "Gagal muat: " + msg;
-  return;
-}
+    function renderLogTable(tbodyEl, rows, emptyText, onDelete) {
+      tbodyEl.innerHTML = "";
+      if (!rows.length) {
+        const cols = user ? 5 : 4;
+        tbodyEl.innerHTML = `<tr><td colspan="${cols}" class="msg">${emptyText}</td></tr>`;
+        return;
+      }
 
-state.clear();
-for (const row of resIuran.data) state.set(keyOf(row.peserta, row.bulan), row.status);
-incomes = resInc.data;
-expenses = resExp.data;
-document.getElementById("info").textContent = `Tersinkron (${tahun})`;
-render();
-      const totalIuran = totalLunas * nominal;
-const totalIncLain = incomes.reduce((sum, x) => sum + Number(x.nominal || 0), 0);
-const totalMasuk = totalIuran + totalIncLain;
-const totalKeluar = expenses.reduce((sum, x) => sum + Number(x.nominal || 0), 0);
-const saldo = totalMasuk - totalKeluar;
+      for (const item of rows) {
+        const tr = document.createElement("tr");
+        const tdTgl = document.createElement("td");
+        tdTgl.className = "left";
+        tdTgl.textContent = item.tanggal;
 
-const saldoEl = document.getElementById("saldoSaatIni");
-saldoEl.textContent = rp(saldo);
-saldoEl.classList.toggle("neg", saldo < 0);
-document.getElementById("saldoBreakdown").textContent =
-  `Iuran ${rp(totalIuran)} + Lain ${rp(totalIncLain)} − Keluar ${rp(totalKeluar)}`;
+        const tdKat = document.createElement("td");
+        tdKat.className = "left";
+        tdKat.textContent = item.kategori;
 
-const incBody = document.getElementById("incBody");
-incBody.innerHTML = "";
-if (!incomes.length) {
-  const cols = user ? 5 : 4;
-  incBody.innerHTML = `<tr><td colspan="${cols}" class="msg">Belum ada pemasukan lain di tahun ini.</td></tr>`;
-} else {
-  for (const item of incomes) {
-    const tr = document.createElement("tr");
-    const tdTgl = document.createElement("td");
-    tdTgl.className = "left";
-    tdTgl.textContent = item.tanggal;
+        const tdKet = document.createElement("td");
+        tdKet.className = "left";
+        tdKet.textContent = item.keterangan;
 
-    const tdKat = document.createElement("td");
-    tdKat.className = "left";
-    tdKat.textContent = item.kategori;
+        const tdNom = document.createElement("td");
+        tdNom.className = "num";
+        tdNom.textContent = rp(item.nominal);
 
-    const tdKet = document.createElement("td");
-    tdKet.className = "left";
-    tdKet.textContent = item.keterangan;
+        tr.append(tdTgl, tdKat, tdKet, tdNom);
 
-    const tdNom = document.createElement("td");
-    tdNom.className = "num";
-    tdNom.textContent = rp(item.nominal);
-
-    tr.append(tdTgl, tdKat, tdKet, tdNom);
-
-    if (user) {
-      const tdAksi = document.createElement("td");
-      const btnDel = document.createElement("button");
-      btnDel.type = "button";
-      btnDel.className = "danger";
-      btnDel.textContent = "Hapus";
-      btnDel.onclick = () => deleteIncome(item.id);
-      tdAksi.appendChild(btnDel);
-      tr.appendChild(tdAksi);
+        if (user) {
+          const tdAksi = document.createElement("td");
+          const btnDel = document.createElement("button");
+          btnDel.type = "button";
+          btnDel.className = "danger";
+          btnDel.textContent = "Hapus";
+          btnDel.onclick = () => onDelete(item.id);
+          tdAksi.appendChild(btnDel);
+          tr.appendChild(tdAksi);
+        }
+        tbodyEl.appendChild(tr);
+      }
     }
-    incBody.appendChild(tr);
-  }
-}
+
+    async function loadData() {
       const tahun = Number(document.getElementById("tahun").value);
       document.getElementById("info").textContent = "Memuat...";
 
-      const [resIuran, resExp] = await Promise.all([
+      const [resIuran, resInc, resExp] = await Promise.all([
         db.from("iuran_badminton").select("peserta, bulan, status").eq("tahun", tahun),
+        db.from("pemasukan_badminton")
+          .select("id, tanggal, kategori, keterangan, nominal")
+          .eq("tahun", tahun)
+          .order("tanggal", { ascending: false })
+          .order("id", { ascending: false }),
         db.from("pengeluaran_badminton")
           .select("id, tanggal, kategori, keterangan, nominal")
           .eq("tahun", tahun)
@@ -342,14 +269,17 @@ if (!incomes.length) {
           .order("id", { ascending: false }),
       ]);
 
-      if (resIuran.error || resExp.error) {
-        const msg = resIuran.error?.message || resExp.error?.message;
+      if (resIuran.error || resInc.error || resExp.error) {
+        const msg = resIuran.error?.message || resInc.error?.message || resExp.error?.message;
         document.getElementById("info").textContent = "Gagal muat: " + msg;
         return;
       }
 
       state.clear();
-      for (const row of resIuran.data) state.set(keyOf(row.peserta, row.bulan), row.status);
+      for (const row of resIuran.data) {
+        state.set(keyOf(row.peserta, row.bulan), row.status === "Lunas" ? "Lunas" : "Belum");
+      }
+      incomes = resInc.data;
       expenses = resExp.data;
       document.getElementById("info").textContent = `Tersinkron (${tahun})`;
       render();
@@ -375,6 +305,18 @@ if (!incomes.length) {
       } else {
         document.getElementById("authMsg").textContent = `${peserta} (${bulan}) → ${next}`;
       }
+    }
+
+    async function deleteIncome(id) {
+      if (!user) return;
+      const { error } = await db.from("pemasukan_badminton").delete().eq("id", id);
+      if (error) {
+        document.getElementById("authMsg").textContent = "Gagal hapus: " + error.message;
+        return;
+      }
+      incomes = incomes.filter((x) => x.id !== id);
+      document.getElementById("authMsg").textContent = "Pemasukan dihapus.";
+      render();
     }
 
     async function deleteExpense(id) {
@@ -409,7 +351,7 @@ if (!incomes.length) {
 
         let lunas = 0;
         for (const b of BULAN) {
-          const st = state.get(keyOf(p, b)) || "Belum";
+          const st = state.get(keyOf(p, b)) === "Lunas" ? "Lunas" : "Belum";
           if (st === "Lunas") lunas++;
 
           const td = document.createElement("td");
@@ -431,7 +373,9 @@ if (!incomes.length) {
         tbody.appendChild(tr);
       }
 
-      const totalMasuk = totalLunas * nominal;
+      const totalIuran = totalLunas * nominal;
+      const totalIncLain = incomes.reduce((sum, x) => sum + Number(x.nominal || 0), 0);
+      const totalMasuk = totalIuran + totalIncLain;
       const totalKeluar = expenses.reduce((sum, x) => sum + Number(x.nominal || 0), 0);
       const saldo = totalMasuk - totalKeluar;
 
@@ -439,49 +383,53 @@ if (!incomes.length) {
       saldoEl.textContent = rp(saldo);
       saldoEl.classList.toggle("neg", saldo < 0);
       document.getElementById("saldoBreakdown").textContent =
-        `Masuk ${rp(totalMasuk)} − Keluar ${rp(totalKeluar)}`;
+        `Iuran ${rp(totalIuran)} + Lain ${rp(totalIncLain)} − Keluar ${rp(totalKeluar)}`;
 
-      const expBody = document.getElementById("expBody");
-      expBody.innerHTML = "";
-      if (!expenses.length) {
-        const cols = user ? 5 : 4;
-        expBody.innerHTML = `<tr><td colspan="${cols}" class="msg">Belum ada pengeluaran di tahun ini.</td></tr>`;
+      renderLogTable(
+        document.getElementById("incBody"),
+        incomes,
+        "Belum ada pemasukan lain di tahun ini.",
+        deleteIncome
+      );
+      renderLogTable(
+        document.getElementById("expBody"),
+        expenses,
+        "Belum ada pengeluaran di tahun ini.",
+        deleteExpense
+      );
+    }
+
+    document.getElementById("incomeForm").onsubmit = async (e) => {
+      e.preventDefault();
+      if (!user) return;
+      const tahun = Number(document.getElementById("tahun").value);
+      const tanggal = document.getElementById("incTanggal").value;
+      const kategori = document.getElementById("incKategori").value;
+      const keterangan = document.getElementById("incKet").value.trim();
+      const nominal = parseRibuan(document.getElementById("incNominal").value);
+
+      if (!nominal) {
+        document.getElementById("authMsg").textContent = "Nominal pemasukan harus lebih dari 0.";
         return;
       }
 
-      for (const item of expenses) {
-        const tr = document.createElement("tr");
-        const tdTgl = document.createElement("td");
-        tdTgl.className = "left";
-        tdTgl.textContent = item.tanggal;
+      const { data, error } = await db
+        .from("pemasukan_badminton")
+        .insert({ tahun, tanggal, kategori, keterangan, nominal })
+        .select("id, tanggal, kategori, keterangan, nominal")
+        .single();
 
-        const tdKat = document.createElement("td");
-        tdKat.className = "left";
-        tdKat.textContent = item.kategori;
-
-        const tdKet = document.createElement("td");
-        tdKet.className = "left";
-        tdKet.textContent = item.keterangan;
-
-        const tdNom = document.createElement("td");
-        tdNom.className = "num";
-        tdNom.textContent = rp(item.nominal);
-
-        tr.append(tdTgl, tdKat, tdKet, tdNom);
-
-        if (user) {
-          const tdAksi = document.createElement("td");
-          const btnDel = document.createElement("button");
-          btnDel.type = "button";
-          btnDel.className = "danger";
-          btnDel.textContent = "Hapus";
-          btnDel.onclick = () => deleteExpense(item.id);
-          tdAksi.appendChild(btnDel);
-          tr.appendChild(tdAksi);
-        }
-        expBody.appendChild(tr);
+      if (error) {
+        document.getElementById("authMsg").textContent = "Gagal tambah pemasukan: " + error.message;
+        return;
       }
-    }
+
+      incomes.unshift(data);
+      document.getElementById("incKet").value = "";
+      document.getElementById("incNominal").value = "";
+      document.getElementById("authMsg").textContent = `Pemasukan dicatat (${rp(nominal)}).`;
+      render();
+    };
 
     document.getElementById("expenseForm").onsubmit = async (e) => {
       e.preventDefault();
@@ -540,14 +488,6 @@ if (!incomes.length) {
     };
 
     document.getElementById("btnWa").onclick = async () => {
-      const totalIuran = totalLunas * nominal;
-      const totalIncLain = incomes.reduce((sum, x) => sum + Number(x.nominal || 0), 0);
-      const totalMasuk = totalIuran + totalIncLain;
-      const totalKeluar = expenses.reduce((sum, x) => sum + Number(x.nominal || 0), 0);
-      lines.push(`\nIuran: ${rp(totalIuran)}`);
-      lines.push(`Pemasukan Lain: ${rp(totalIncLain)}`);
-      lines.push(`Keluar: ${rp(totalKeluar)}`);
-      lines.push(`*Saldo Saat Ini: ${rp(totalMasuk - totalKeluar)}*`);
       const tahun = document.getElementById("tahun").value;
       const nominal = getNominal();
       const lines = [`*Rekap Iuran Badminton Culinary & Sports ${tahun}*`];
@@ -556,15 +496,18 @@ if (!incomes.length) {
       for (const p of PESERTA) {
         let lunas = 0;
         for (const b of BULAN) {
-          if ((state.get(keyOf(p, b)) || "Belum") === "Lunas") lunas++;
+          if (state.get(keyOf(p, b)) === "Lunas") lunas++;
         }
         totalLunas += lunas;
         lines.push(`- ${p}: ${lunas} bln lunas (${rp(lunas * nominal)})`);
       }
 
-      const totalMasuk = totalLunas * nominal;
+      const totalIuran = totalLunas * nominal;
+      const totalIncLain = incomes.reduce((sum, x) => sum + Number(x.nominal || 0), 0);
+      const totalMasuk = totalIuran + totalIncLain;
       const totalKeluar = expenses.reduce((sum, x) => sum + Number(x.nominal || 0), 0);
-      lines.push(`\nMasuk: ${rp(totalMasuk)}`);
+      lines.push(`\nIuran: ${rp(totalIuran)}`);
+      lines.push(`Pemasukan Lain: ${rp(totalIncLain)}`);
       lines.push(`Keluar: ${rp(totalKeluar)}`);
       lines.push(`*Saldo Saat Ini: ${rp(totalMasuk - totalKeluar)}*`);
 
@@ -572,9 +515,12 @@ if (!incomes.length) {
       document.getElementById("info").textContent = "Ringkasan WA disalin.";
     };
 
+    const today = new Date().toISOString().slice(0, 10);
     bindRibuanInput(document.getElementById("nominal"), render);
+    bindRibuanInput(document.getElementById("incNominal"));
     bindRibuanInput(document.getElementById("expNominal"));
-    document.getElementById("expTanggal").value = new Date().toISOString().slice(0, 10);
+    document.getElementById("incTanggal").value = today;
+    document.getElementById("expTanggal").value = today;
     document.getElementById("tahun").onchange = loadData;
 
     (async () => {
