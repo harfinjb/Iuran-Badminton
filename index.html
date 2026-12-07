@@ -1,0 +1,1346 @@
+<!DOCTYPE html>
+<html lang="id">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>Iuran Badminton — Grup Culinary &amp; Sports</title>
+  <!-- Tailwind CSS -->
+  <script src="https://cdn.tailwindcss.com"></script>
+  <!-- Google Font: Inter -->
+  <link rel="preconnect" href="https://fonts.googleapis.com" />
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
+  <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700;800&display=swap" rel="stylesheet" />
+  <script>
+    tailwind.config = {
+      theme: {
+        extend: {
+          fontFamily: {
+            sans: ['Inter', 'ui-sans-serif', 'system-ui', 'sans-serif'],
+          },
+          colors: {
+            brand: {
+              deep: '#1F3A4D',
+              mid: '#2E5266',
+              tint: '#E6EFF3',
+              canvas: '#F6F9FA',
+            },
+          },
+        },
+      },
+    };
+  </script>
+</head>
+<body class="bg-[#F6F9FA] text-[#1F3A4D] font-sans antialiased min-h-screen overflow-x-hidden">
+  <!-- Header Utama -->
+  <header class="bg-[#1F3A4D] text-white shadow-sm">
+    <div class="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8 py-5">
+      <div class="flex flex-col lg:flex-row lg:items-center lg:justify-between gap-4">
+        <div class="flex items-start sm:items-center gap-3.5">
+          <!-- Ikon Shuttlecock SVG -->
+          <div class="w-11 h-11 rounded-xl bg-[#2E5266] border border-white/15 flex items-center justify-center shrink-0">
+            <svg class="w-6 h-6 text-[#E6EFF3]" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
+              <path d="M12 19a2.5 2.5 0 0 0 2.5-2.5c0-1.1-.8-2-2.5-2s-2.5.9-2.5 2A2.5 2.5 0 0 0 12 19Z" />
+              <path d="M9.8 15.2 5.5 5.5l4 1.5L12 4l2.5 3 4-1.5-4.3 9.7" />
+              <path d="M7.6 10.4h8.8" />
+            </svg>
+          </div>
+          <div>
+            <p class="text-xs font-semibold uppercase tracking-wider text-[#E6EFF3]/80">Grup Culinary and Sports</p>
+            <h1 class="text-xl sm:text-2xl font-bold tracking-tight">Pelacak Iuran Badminton</h1>
+            <p class="text-xs sm:text-sm text-[#E6EFF3]/80 mt-0.5">Rekap bulanan, log transaksi, dan ringkasan kas tersimpan otomatis di browser.</p>
+          </div>
+        </div>
+
+        <!-- Parameter Periode & Nominal -->
+        <div class="grid grid-cols-2 sm:flex sm:flex-wrap items-end gap-2.5 bg-[#2E5266]/70 border border-white/10 rounded-xl p-3">
+          <div>
+            <label for="feeInput" class="block text-[11px] font-medium text-[#E6EFF3]/90 mb-1">Iuran / Bulan (Rp)</label>
+            <input
+              id="feeInput"
+              type="number"
+              min="0"
+              step="5000"
+              class="w-full sm:w-36 rounded-lg bg-white text-[#1F3A4D] font-semibold text-sm px-3 py-2 focus:outline-none focus:ring-2 focus:ring-[#E6EFF3]"
+            />
+          </div>
+          <div>
+            <label for="yearInput" class="block text-[11px] font-medium text-[#E6EFF3]/90 mb-1">Tahun Periode</label>
+            <input
+              id="yearInput"
+              type="number"
+              min="2020"
+              max="2040"
+              step="1"
+              class="w-full sm:w-24 rounded-lg bg-white text-[#1F3A4D] font-semibold text-sm px-3 py-2 focus:outline-none focus:ring-2 focus:ring-[#E6EFF3]"
+            />
+          </div>
+        </div>
+      </div>
+
+      <!-- Bilah Utilitas & Navigasi Tab -->
+      <div class="mt-5 pt-4 border-t border-white/15 flex flex-col md:flex-row md:items-center md:justify-between gap-3">
+        <!-- Tab Utama -->
+        <nav class="flex flex-wrap gap-2" role="tablist" aria-label="Menu utama">
+          <button
+            type="button"
+            role="tab"
+            data-tab="rekap"
+            class="tab-btn px-4 py-2.5 rounded-xl text-sm font-semibold transition cursor-pointer bg-white text-[#1F3A4D] shadow-sm"
+          >
+            Rekap Iuran
+          </button>
+          <button
+            type="button"
+            role="tab"
+            data-tab="log"
+            class="tab-btn px-4 py-2.5 rounded-xl text-sm font-semibold transition cursor-pointer bg-[#2E5266] text-[#E6EFF3] hover:bg-white/15"
+          >
+            Log Pembayaran
+          </button>
+          <button
+            type="button"
+            role="tab"
+            data-tab="ringkasan"
+            class="tab-btn px-4 py-2.5 rounded-xl text-sm font-semibold transition cursor-pointer bg-[#2E5266] text-[#E6EFF3] hover:bg-white/15"
+          >
+            Ringkasan &amp; Grafik
+          </button>
+        </nav>
+
+        <!-- Tombol Utilitas -->
+        <div class="flex flex-wrap items-center gap-2">
+          <button
+            id="copyWaBtn"
+            type="button"
+            class="px-3.5 py-2.5 rounded-xl text-xs sm:text-sm font-semibold bg-emerald-600 hover:bg-emerald-500 text-white transition cursor-pointer"
+          >
+            Salin Ringkasan WA
+          </button>
+          <button
+            id="exportRekapBtn"
+            type="button"
+            class="px-3.5 py-2.5 rounded-xl text-xs sm:text-sm font-semibold bg-[#2E5266] hover:bg-[#3a657d] text-white border border-white/15 transition cursor-pointer"
+          >
+            CSV Rekap
+          </button>
+          <button
+            id="exportLogBtn"
+            type="button"
+            class="px-3.5 py-2.5 rounded-xl text-xs sm:text-sm font-semibold bg-[#2E5266] hover:bg-[#3a657d] text-white border border-white/15 transition cursor-pointer"
+          >
+            CSV Log
+          </button>
+          <button
+            id="openResetBtn"
+            type="button"
+            class="px-3.5 py-2.5 rounded-xl text-xs sm:text-sm font-semibold bg-rose-600/90 hover:bg-rose-500 text-white transition cursor-pointer"
+          >
+            Reset Data
+          </button>
+        </div>
+      </div>
+    </div>
+  </header>
+
+  <!-- Konten Utama -->
+  <main class="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8 py-6 space-y-6">
+    <!-- TAB 1: REKAP IURAN -->
+    <section id="panel-rekap" class="space-y-5">
+      <!-- 4 Kartu KPI -->
+      <div class="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-4 gap-4">
+        <div class="bg-white rounded-2xl border border-[#E6EFF3] p-4 shadow-sm">
+          <p class="text-xs font-semibold uppercase tracking-wide text-[#2E5266]">Jumlah Peserta</p>
+          <p id="kpiParticipants" class="text-2xl font-extrabold text-[#1F3A4D] mt-1">12</p>
+          <p id="kpiPeriodNote" class="text-xs text-[#2E5266]/80 mt-1">Periode 2027</p>
+        </div>
+        <div class="bg-white rounded-2xl border border-[#E6EFF3] p-4 shadow-sm">
+          <p class="text-xs font-semibold uppercase tracking-wide text-[#2E5266]">Total Terkumpul</p>
+          <p id="kpiCollected" class="text-2xl font-extrabold text-emerald-700 mt-1">Rp0</p>
+          <p id="kpiProgress" class="text-xs text-[#2E5266]/80 mt-1">Capaian 0% dari target aktif</p>
+        </div>
+        <div class="bg-white rounded-2xl border border-[#E6EFF3] p-4 shadow-sm">
+          <p class="text-xs font-semibold uppercase tracking-wide text-[#2E5266]">Target Aktif</p>
+          <p id="kpiTarget" class="text-2xl font-extrabold text-[#1F3A4D] mt-1">Rp0</p>
+          <p class="text-xs text-[#2E5266]/80 mt-1">Status Izin mengurangi bulan aktif</p>
+        </div>
+        <div class="bg-white rounded-2xl border border-[#E6EFF3] p-4 shadow-sm">
+          <p class="text-xs font-semibold uppercase tracking-wide text-[#2E5266]">Sisa Tunggakan</p>
+          <p id="kpiArrears" class="text-2xl font-extrabold text-rose-700 mt-1">Rp0</p>
+          <p id="kpiArrearsCount" class="text-xs text-[#2E5266]/80 mt-1">0 peserta ada tunggakan</p>
+        </div>
+      </div>
+
+      <!-- Kontrol Tambah Peserta, Pencarian & Filter -->
+      <div class="bg-white rounded-2xl border border-[#E6EFF3] p-4 shadow-sm space-y-4">
+        <div class="flex flex-col lg:flex-row lg:items-end justify-between gap-3">
+          <!-- Tambah Peserta -->
+          <form id="addParticipantForm" class="flex flex-col sm:flex-row gap-2 sm:items-end w-full lg:w-auto">
+            <div class="flex-1 sm:w-64">
+              <label for="newParticipantInput" class="block text-xs font-semibold text-[#2E5266] mb-1">Tambah Peserta Baru</label>
+              <input
+                id="newParticipantInput"
+                type="text"
+                placeholder="Nama peserta..."
+                class="w-full rounded-xl border border-[#E6EFF3] bg-[#F6F9FA] px-3.5 py-2.5 text-sm text-[#1F3A4D] focus:bg-white focus:outline-none focus:ring-2 focus:ring-[#2E5266]"
+              />
+            </div>
+            <button
+              type="submit"
+              class="px-4 py-2.5 rounded-xl bg-[#1F3A4D] hover:bg-[#2E5266] text-white text-sm font-semibold transition cursor-pointer shrink-0"
+            >
+              + Tambah
+            </button>
+          </form>
+
+          <!-- Filter Pencarian & Status -->
+          <div class="grid grid-cols-1 sm:grid-cols-2 gap-2.5 w-full lg:w-auto">
+            <div>
+              <label for="searchInput" class="block text-xs font-semibold text-[#2E5266] mb-1">Cari Nama</label>
+              <input
+                id="searchInput"
+                type="search"
+                placeholder="Ketik nama..."
+                class="w-full sm:w-52 rounded-xl border border-[#E6EFF3] bg-[#F6F9FA] px-3.5 py-2.5 text-sm text-[#1F3A4D] focus:bg-white focus:outline-none focus:ring-2 focus:ring-[#2E5266]"
+              />
+            </div>
+            <div>
+              <label for="statusFilter" class="block text-xs font-semibold text-[#2E5266] mb-1">Filter Status</label>
+              <select
+                id="statusFilter"
+                class="w-full sm:w-48 rounded-xl border border-[#E6EFF3] bg-[#F6F9FA] px-3.5 py-2.5 text-sm font-medium text-[#1F3A4D] focus:bg-white focus:outline-none focus:ring-2 focus:ring-[#2E5266]"
+              >
+                <option value="all">Semua</option>
+                <option value="lunas">Lunas</option>
+                <option value="tunggakan">Ada Tunggakan</option>
+              </select>
+            </div>
+          </div>
+        </div>
+
+        <!-- Petunjuk Interaksi & Legenda -->
+        <div class="flex flex-wrap items-center justify-between gap-2 pt-3 border-t border-[#E6EFF3] text-xs text-[#2E5266]">
+          <div class="flex flex-wrap items-center gap-2">
+            <span class="font-semibold text-[#1F3A4D]">Legenda:</span>
+            <span class="px-2.5 py-1 rounded-lg bg-emerald-100 text-emerald-800 font-semibold">Lunas</span>
+            <span class="px-2.5 py-1 rounded-lg bg-rose-100 text-rose-800 font-semibold">Belum</span>
+            <span class="px-2.5 py-1 rounded-lg bg-amber-100 text-amber-800 font-semibold">Izin</span>
+          </div>
+          <p>Klik sel bulan untuk siklus <strong>Lunas → Belum → Izin</strong>, atau klik kanan / tekan pilih langsung.</p>
+        </div>
+      </div>
+
+      <!-- Tabel Matriks Jan–Des -->
+      <div class="bg-white rounded-2xl border border-[#E6EFF3] shadow-sm overflow-hidden">
+        <div class="overflow-x-auto">
+          <table class="w-full text-xs sm:text-sm border-collapse min-w-[1120px]">
+            <thead>
+              <tr class="bg-[#1F3A4D] text-white text-left">
+                <th class="sticky left-0 z-20 bg-[#1F3A4D] px-3 py-3 font-semibold w-10 text-center">#</th>
+                <th class="sticky left-10 z-20 bg-[#1F3A4D] px-3 py-3 font-semibold min-w-[165px]">Peserta</th>
+                <th class="px-1.5 py-3 font-semibold text-center">Jan</th>
+                <th class="px-1.5 py-3 font-semibold text-center">Feb</th>
+                <th class="px-1.5 py-3 font-semibold text-center">Mar</th>
+                <th class="px-1.5 py-3 font-semibold text-center">Apr</th>
+                <th class="px-1.5 py-3 font-semibold text-center">Mei</th>
+                <th class="px-1.5 py-3 font-semibold text-center">Jun</th>
+                <th class="px-1.5 py-3 font-semibold text-center">Jul</th>
+                <th class="px-1.5 py-3 font-semibold text-center">Agu</th>
+                <th class="px-1.5 py-3 font-semibold text-center">Sep</th>
+                <th class="px-1.5 py-3 font-semibold text-center">Okt</th>
+                <th class="px-1.5 py-3 font-semibold text-center">Nov</th>
+                <th class="px-1.5 py-3 font-semibold text-center">Des</th>
+                <th class="px-2.5 py-3 font-semibold text-center bg-[#2E5266]">Lunas (Bln)</th>
+                <th class="px-2.5 py-3 font-semibold text-center bg-[#2E5266]">Aktif (Bln)</th>
+                <th class="px-3 py-3 font-semibold text-right bg-[#2E5266]">Total Bayar</th>
+                <th class="px-3 py-3 font-semibold text-right bg-[#2E5266]">Tunggakan</th>
+                <th class="px-3 py-3 font-semibold text-center bg-[#2E5266]">Status</th>
+                <th class="px-2.5 py-3 font-semibold text-center bg-[#2E5266]">Aksi</th>
+              </tr>
+            </thead>
+            <tbody id="matrixBody" class="divide-y divide-[#E6EFF3]"></tbody>
+            <tfoot id="matrixFoot" class="bg-[#E6EFF3] text-[#1F3A4D] font-bold border-t-2 border-[#2E5266]/30"></tfoot>
+          </table>
+        </div>
+      </div>
+    </section>
+
+    <!-- TAB 2: LOG PEMBAYARAN -->
+    <section id="panel-log" class="hidden space-y-5">
+      <div class="grid grid-cols-1 lg:grid-cols-12 gap-5">
+        <!-- Form Catat Transaksi -->
+        <div class="lg:col-span-5 bg-white rounded-2xl border border-[#E6EFF3] p-5 shadow-sm">
+          <h2 class="text-base font-bold text-[#1F3A4D]">Catat Pembayaran</h2>
+          <p class="text-xs text-[#2E5266] mt-0.5">Simpan bukti transfer, QRIS, atau tunai agar kas mudah dicocokkan.</p>
+
+          <form id="logForm" class="mt-4 space-y-3.5">
+            <div class="grid grid-cols-1 sm:grid-cols-2 gap-3">
+              <div>
+                <label for="logDate" class="block text-xs font-semibold text-[#2E5266] mb-1">Tanggal Bayar</label>
+                <input
+                  id="logDate"
+                  type="date"
+                  required
+                  class="w-full rounded-xl border border-[#E6EFF3] bg-[#F6F9FA] px-3 py-2.5 text-sm text-[#1F3A4D] focus:bg-white focus:outline-none focus:ring-2 focus:ring-[#2E5266]"
+                />
+              </div>
+              <div>
+                <label for="logMonth" class="block text-xs font-semibold text-[#2E5266] mb-1">Bulan</label>
+                <select
+                  id="logMonth"
+                  class="w-full rounded-xl border border-[#E6EFF3] bg-[#F6F9FA] px-3 py-2.5 text-sm text-[#1F3A4D] focus:bg-white focus:outline-none focus:ring-2 focus:ring-[#2E5266]"
+                ></select>
+              </div>
+            </div>
+
+            <div>
+              <label for="logParticipant" class="block text-xs font-semibold text-[#2E5266] mb-1">Nama Peserta</label>
+              <select
+                id="logParticipant"
+                required
+                class="w-full rounded-xl border border-[#E6EFF3] bg-[#F6F9FA] px-3 py-2.5 text-sm text-[#1F3A4D] focus:bg-white focus:outline-none focus:ring-2 focus:ring-[#2E5266]"
+              ></select>
+            </div>
+
+            <div class="grid grid-cols-1 sm:grid-cols-2 gap-3">
+              <div>
+                <label for="logAmount" class="block text-xs font-semibold text-[#2E5266] mb-1">Nominal (Rp)</label>
+                <input
+                  id="logAmount"
+                  type="number"
+                  min="0"
+                  step="1000"
+                  required
+                  class="w-full rounded-xl border border-[#E6EFF3] bg-[#F6F9FA] px-3 py-2.5 text-sm font-semibold text-[#1F3A4D] focus:bg-white focus:outline-none focus:ring-2 focus:ring-[#2E5266]"
+                />
+              </div>
+              <div>
+                <label for="logMethod" class="block text-xs font-semibold text-[#2E5266] mb-1">Metode</label>
+                <select
+                  id="logMethod"
+                  class="w-full rounded-xl border border-[#E6EFF3] bg-[#F6F9FA] px-3 py-2.5 text-sm text-[#1F3A4D] focus:bg-white focus:outline-none focus:ring-2 focus:ring-[#2E5266]"
+                >
+                  <option value="Transfer">Transfer</option>
+                  <option value="QRIS">QRIS</option>
+                  <option value="Tunai">Tunai</option>
+                </select>
+              </div>
+            </div>
+
+            <div>
+              <label for="logNote" class="block text-xs font-semibold text-[#2E5266] mb-1">Catatan</label>
+              <input
+                id="logNote"
+                type="text"
+                placeholder="Mis. BCA a.n. peserta"
+                class="w-full rounded-xl border border-[#E6EFF3] bg-[#F6F9FA] px-3 py-2.5 text-sm text-[#1F3A4D] focus:bg-white focus:outline-none focus:ring-2 focus:ring-[#2E5266]"
+              />
+            </div>
+
+            <label class="flex items-start gap-2.5 p-3 rounded-xl bg-[#F6F9FA] border border-[#E6EFF3] cursor-pointer">
+              <input id="logAutoLunas" type="checkbox" checked class="mt-0.5 w-4 h-4 accent-[#1F3A4D] rounded" />
+              <span class="text-xs text-[#1F3A4D] font-medium">
+                Otomatis ubah status bulan peserta di <strong>Rekap Iuran</strong> menjadi <strong>Lunas</strong> saat disimpan.
+              </span>
+            </label>
+
+            <button
+              type="submit"
+              class="w-full py-2.5 px-4 rounded-xl bg-[#1F3A4D] hover:bg-[#2E5266] text-white text-sm font-semibold transition cursor-pointer"
+            >
+              Simpan Transaksi
+            </button>
+          </form>
+        </div>
+
+        <!-- Ringkasan Rekonsiliasi & Tabel Riwayat -->
+        <div class="lg:col-span-7 space-y-4">
+          <div class="grid grid-cols-1 sm:grid-cols-3 gap-3">
+            <div class="bg-white rounded-2xl border border-[#E6EFF3] p-4 shadow-sm">
+              <p class="text-xs font-semibold text-[#2E5266]">Total Tercatat (Log)</p>
+              <p id="logTotalRecorded" class="text-xl font-extrabold text-[#1F3A4D] mt-1">Rp0</p>
+            </div>
+            <div class="bg-white rounded-2xl border border-[#E6EFF3] p-4 shadow-sm">
+              <p class="text-xs font-semibold text-[#2E5266]">Total Terkumpul (Rekap)</p>
+              <p id="logRekapRef" class="text-xl font-extrabold text-[#1F3A4D] mt-1">Rp0</p>
+            </div>
+            <div class="bg-white rounded-2xl border border-[#E6EFF3] p-4 shadow-sm">
+              <p class="text-xs font-semibold text-[#2E5266]">Status Rekonsiliasi</p>
+              <p id="logDiffBadge" class="inline-block mt-1.5 px-2.5 py-1 rounded-lg text-xs font-bold bg-emerald-100 text-emerald-800">Cocok (Rp0)</p>
+            </div>
+          </div>
+
+          <div class="bg-white rounded-2xl border border-[#E6EFF3] shadow-sm overflow-hidden">
+            <div class="px-4 py-3 bg-[#E6EFF3]/60 border-b border-[#E6EFF3] flex items-center justify-between">
+              <h3 class="text-sm font-bold text-[#1F3A4D]">Riwayat Transaksi</h3>
+              <span id="logCountBadge" class="text-xs font-semibold text-[#2E5266]">0 transaksi</span>
+            </div>
+            <div class="overflow-x-auto">
+              <table class="w-full text-xs sm:text-sm border-collapse min-w-[620px]">
+                <thead>
+                  <tr class="bg-[#1F3A4D] text-white text-left">
+                    <th class="px-3 py-2.5 font-semibold">Tanggal</th>
+                    <th class="px-3 py-2.5 font-semibold">Peserta</th>
+                    <th class="px-3 py-2.5 font-semibold">Bulan</th>
+                    <th class="px-3 py-2.5 font-semibold text-right">Nominal</th>
+                    <th class="px-3 py-2.5 font-semibold">Metode</th>
+                    <th class="px-3 py-2.5 font-semibold">Catatan</th>
+                    <th class="px-3 py-2.5 font-semibold text-center">Hapus</th>
+                  </tr>
+                </thead>
+                <tbody id="logBody" class="divide-y divide-[#E6EFF3]"></tbody>
+              </table>
+            </div>
+          </div>
+        </div>
+      </div>
+    </section>
+
+    <!-- TAB 3: RINGKASAN & GRAFIK -->
+    <section id="panel-ringkasan" class="hidden space-y-5">
+      <!-- Grafik Batang SVG Responsif -->
+      <div class="bg-white rounded-2xl border border-[#E6EFF3] p-5 shadow-sm">
+        <div class="flex flex-col sm:flex-row sm:items-center justify-between gap-2 mb-4">
+          <div>
+            <h2 class="text-base font-bold text-[#1F3A4D]">Terkumpul vs Target Aktif per Bulan</h2>
+            <p class="text-xs text-[#2E5266]">Arahkan kursor atau ketuk batang untuk melihat detail angka bulanan.</p>
+          </div>
+          <div class="flex items-center gap-4 text-xs font-semibold">
+            <span class="flex items-center gap-1.5 text-[#1F3A4D]">
+              <span class="w-3 h-3 rounded bg-[#1F3A4D] inline-block"></span> Terkumpul
+            </span>
+            <span class="flex items-center gap-1.5 text-[#2E5266]">
+              <span class="w-3 h-3 rounded bg-[#9BB7C6] inline-block"></span> Target Aktif
+            </span>
+          </div>
+        </div>
+
+        <div class="relative w-full">
+          <div id="chartContainer" class="w-full"></div>
+          <div
+            id="chartTooltip"
+            class="hidden pointer-events-none absolute z-30 rounded-xl bg-[#1F3A4D] text-white text-xs px-3 py-2 shadow-lg border border-white/15"
+          ></div>
+        </div>
+      </div>
+
+      <!-- Tabel Ringkasan Bulanan -->
+      <div class="bg-white rounded-2xl border border-[#E6EFF3] shadow-sm overflow-hidden">
+        <div class="px-4 py-3 bg-[#E6EFF3]/60 border-b border-[#E6EFF3]">
+          <h3 class="text-sm font-bold text-[#1F3A4D]">Ringkasan Bulanan Jan–Des</h3>
+        </div>
+        <div class="overflow-x-auto">
+          <table class="w-full text-xs sm:text-sm border-collapse min-w-[600px]">
+            <thead>
+              <tr class="bg-[#1F3A4D] text-white text-left">
+                <th class="px-4 py-3 font-semibold">Bulan</th>
+                <th class="px-3 py-3 font-semibold text-center">Lunas</th>
+                <th class="px-3 py-3 font-semibold text-center">Belum</th>
+                <th class="px-3 py-3 font-semibold text-center">Izin</th>
+                <th class="px-4 py-3 font-semibold text-right">Terkumpul</th>
+                <th class="px-4 py-3 font-semibold text-right">Target Aktif</th>
+              </tr>
+            </thead>
+            <tbody id="summaryBody" class="divide-y divide-[#E6EFF3]"></tbody>
+            <tfoot id="summaryFoot" class="bg-[#E6EFF3] text-[#1F3A4D] font-bold border-t-2 border-[#2E5266]/30"></tfoot>
+          </table>
+        </div>
+      </div>
+    </section>
+  </main>
+
+  <!-- Popover Pilih Status Langsung (Klik Kanan / Cepat) -->
+  <div
+    id="statusPopover"
+    class="hidden fixed z-50 bg-white border border-[#E6EFF3] rounded-xl shadow-xl p-1.5 flex gap-1"
+    role="menu"
+  >
+    <button type="button" data-pick="Lunas" class="px-2.5 py-1.5 rounded-lg text-xs font-semibold bg-emerald-100 text-emerald-800 hover:bg-emerald-200 cursor-pointer">Lunas</button>
+    <button type="button" data-pick="Belum" class="px-2.5 py-1.5 rounded-lg text-xs font-semibold bg-rose-100 text-rose-800 hover:bg-rose-200 cursor-pointer">Belum</button>
+    <button type="button" data-pick="Izin" class="px-2.5 py-1.5 rounded-lg text-xs font-semibold bg-amber-100 text-amber-800 hover:bg-amber-200 cursor-pointer">Izin</button>
+  </div>
+
+  <!-- Modal Konfirmasi (Pengganti confirm/alert) -->
+  <div id="confirmModal" class="hidden fixed inset-0 z-50 bg-[#1F3A4D]/50 backdrop-blur-[1px] flex items-center justify-center p-4">
+    <div class="bg-white rounded-2xl border border-[#E6EFF3] shadow-2xl max-w-md w-full p-5 space-y-4">
+      <h3 id="confirmTitle" class="text-base font-bold text-[#1F3A4D]">Konfirmasi</h3>
+      <p id="confirmMessage" class="text-sm text-[#2E5266]"></p>
+      <div class="flex justify-end gap-2 pt-2">
+        <button id="confirmCancelBtn" type="button" class="px-4 py-2 rounded-xl text-sm font-semibold bg-[#E6EFF3] text-[#1F3A4D] hover:bg-[#d7e5ec] cursor-pointer">
+          Batal
+        </button>
+        <button id="confirmOkBtn" type="button" class="px-4 py-2 rounded-xl text-sm font-semibold bg-rose-600 text-white hover:bg-rose-500 cursor-pointer">
+          Ya, Lanjutkan
+        </button>
+      </div>
+    </div>
+  </div>
+
+  <!-- Notifikasi Toast -->
+  <div
+    id="toast"
+    class="hidden fixed bottom-5 right-5 z-50 rounded-xl bg-[#1F3A4D] text-white text-xs sm:text-sm font-medium px-4 py-3 shadow-lg border border-white/15"
+    role="status"
+    aria-live="polite"
+  ></div>
+
+  <script>
+    (function () {
+      'use strict';
+
+      // Konstanta aplikasi
+      const STORAGE_KEY = 'cs_badminton_iuran_v1';
+      const MONTHS = ['Jan', 'Feb', 'Mar', 'Apr', 'Mei', 'Jun', 'Jul', 'Agu', 'Sep', 'Okt', 'Nov', 'Des'];
+      const STATUS_CYCLE = ['Lunas', 'Belum', 'Izin'];
+      const DEFAULT_PARTICIPANTS = [
+        'Asriyansah',
+        'Barata Jati',
+        'Bahroni',
+        'Febby',
+        'Heni',
+        'Salsa',
+        'Zhaki',
+        'Harfin',
+        'Rifqy',
+        'Lamhot',
+        'Devid',
+        'Maysel',
+      ];
+      const DEFAULT_FEE = 50000;
+      const DEFAULT_YEAR = 2027;
+
+      // Membuat data default untuk satu tahun periode
+      function createDefaultYearData(fee = DEFAULT_FEE) {
+        const participants = DEFAULT_PARTICIPANTS.map((name, idx) => ({
+          id: 'p_' + (idx + 1) + '_' + name.toLowerCase().replace(/[^a-z0-9]/g, ''),
+          name,
+          months: Array(12).fill('Belum'),
+        }));
+        return { fee, participants, logs: [] };
+      }
+
+      // Memuat state lengkap dari localStorage
+      function loadStore() {
+        try {
+          const raw = localStorage.getItem(STORAGE_KEY);
+          if (raw) {
+            const parsed = JSON.parse(raw);
+            if (parsed && typeof parsed === 'object' && parsed.years) {
+              return parsed;
+            }
+          }
+        } catch (err) {
+          console.error('Gagal membaca localStorage:', err);
+        }
+        return {
+          activeYear: DEFAULT_YEAR,
+          years: {
+            [String(DEFAULT_YEAR)]: createDefaultYearData(DEFAULT_FEE),
+          },
+        };
+      }
+
+      let store = loadStore();
+      let activeTab = 'rekap';
+      let popoverTarget = null;
+      let confirmAction = null;
+
+      // Mengambil data tahun aktif (otomatis inisialisasi jika tahun baru dipilih)
+      function getYearData() {
+        const key = String(store.activeYear);
+        if (!store.years[key]) {
+          store.years[key] = createDefaultYearData(DEFAULT_FEE);
+          saveStore();
+        }
+        return store.years[key];
+      }
+
+      // Menyimpan state ke localStorage
+      function saveStore() {
+        try {
+          localStorage.setItem(STORAGE_KEY, JSON.stringify(store));
+        } catch (err) {
+          console.error('Gagal menyimpan localStorage:', err);
+        }
+      }
+
+      // Format Rupiah
+      function formatRp(amount) {
+        const val = Math.round(Number(amount) || 0);
+        return 'Rp' + val.toLocaleString('id-ID');
+      }
+
+      // Escape HTML untuk mencegah injeksi teks
+      function esc(str) {
+        return String(str ?? '')
+          .replace(/&/g, '&amp;')
+          .replace(/</g, '&lt;')
+          .replace(/>/g, '&gt;')
+          .replace(/"/g, '&quot;');
+      }
+
+      // Menampilkan toast singkat
+      let toastTimer = null;
+      function showToast(message) {
+        const el = document.getElementById('toast');
+        el.textContent = message;
+        el.classList.remove('hidden');
+        clearTimeout(toastTimer);
+        toastTimer = setTimeout(() => el.classList.add('hidden'), 2600);
+      }
+
+      // Membuka modal konfirmasi
+      function openConfirm(title, message, onOk) {
+        document.getElementById('confirmTitle').textContent = title;
+        document.getElementById('confirmMessage').textContent = message;
+        confirmAction = onOk;
+        document.getElementById('confirmModal').classList.remove('hidden');
+      }
+
+      function closeConfirm() {
+        document.getElementById('confirmModal').classList.add('hidden');
+        confirmAction = null;
+      }
+
+      // Menghitung metrik satu peserta
+      function calcParticipant(participant, fee) {
+        let lunas = 0;
+        let izin = 0;
+        let belum = 0;
+        participant.months.forEach((st) => {
+          if (st === 'Lunas') lunas += 1;
+          else if (st === 'Izin') izin += 1;
+          else belum += 1;
+        });
+        const aktif = 12 - izin;
+        const totalBayar = lunas * fee;
+        const tunggakan = Math.max(0, (aktif - lunas) * fee);
+        const status = tunggakan === 0 ? 'Lunas' : 'Ada Tunggakan';
+        return { lunas, izin, belum, aktif, totalBayar, tunggakan, status };
+      }
+
+      // Menghitung agregat seluruh peserta & per bulan
+      function calcAggregates(yearData) {
+        const fee = Number(yearData.fee) || 0;
+        const monthStats = MONTHS.map((label) => ({
+          label,
+          lunas: 0,
+          belum: 0,
+          izin: 0,
+          terkumpul: 0,
+          targetAktif: 0,
+        }));
+
+        let totalLunas = 0;
+        let totalAktif = 0;
+        let totalBayar = 0;
+        let totalTunggakan = 0;
+        let arrearsParticipants = 0;
+
+        yearData.participants.forEach((p) => {
+          const m = calcParticipant(p, fee);
+          totalLunas += m.lunas;
+          totalAktif += m.aktif;
+          totalBayar += m.totalBayar;
+          totalTunggakan += m.tunggakan;
+          if (m.tunggakan > 0) arrearsParticipants += 1;
+
+          p.months.forEach((st, idx) => {
+            if (st === 'Lunas') {
+              monthStats[idx].lunas += 1;
+              monthStats[idx].terkumpul += fee;
+              monthStats[idx].targetAktif += fee;
+            } else if (st === 'Izin') {
+              monthStats[idx].izin += 1;
+            } else {
+              monthStats[idx].belum += 1;
+              monthStats[idx].targetAktif += fee;
+            }
+          });
+        });
+
+        const totalTargetAktif = totalAktif * fee;
+        const achievementPct = totalTargetAktif > 0 ? Math.round((totalBayar / totalTargetAktif) * 100) : 0;
+
+        return {
+          monthStats,
+          totalLunas,
+          totalAktif,
+          totalBayar,
+          totalTargetAktif,
+          totalTunggakan,
+          arrearsParticipants,
+          achievementPct,
+        };
+      }
+
+      // Kelas warna badge status bulan
+      function statusCellClass(status) {
+        if (status === 'Lunas') {
+          return 'bg-emerald-100 text-emerald-800 hover:bg-emerald-200 border border-emerald-200';
+        }
+        if (status === 'Izin') {
+          return 'bg-amber-100 text-amber-800 hover:bg-amber-200 border border-amber-200';
+        }
+        return 'bg-rose-100 text-rose-800 hover:bg-rose-200 border border-rose-200';
+      }
+
+      // Render Tab 1: Rekap Iuran
+      function renderRekap() {
+        const yearData = getYearData();
+        const fee = Number(yearData.fee) || 0;
+        const agg = calcAggregates(yearData);
+
+        document.getElementById('kpiParticipants').textContent = String(yearData.participants.length);
+        document.getElementById('kpiPeriodNote').textContent = 'Periode ' + store.activeYear;
+        document.getElementById('kpiCollected').textContent = formatRp(agg.totalBayar);
+        document.getElementById('kpiProgress').textContent = `Capaian ${agg.achievementPct}% dari target aktif`;
+        document.getElementById('kpiTarget').textContent = formatRp(agg.totalTargetAktif);
+        document.getElementById('kpiArrears').textContent = formatRp(agg.totalTunggakan);
+        document.getElementById('kpiArrearsCount').textContent = `${agg.arrearsParticipants} peserta ada tunggakan`;
+
+        const query = document.getElementById('searchInput').value.trim().toLowerCase();
+        const statusFilter = document.getElementById('statusFilter').value;
+
+        const filtered = yearData.participants.filter((p) => {
+          if (query && !p.name.toLowerCase().includes(query)) return false;
+          const m = calcParticipant(p, fee);
+          if (statusFilter === 'lunas' && m.status !== 'Lunas') return false;
+          if (statusFilter === 'tunggakan' && m.status !== 'Ada Tunggakan') return false;
+          return true;
+        });
+
+        const tbody = document.getElementById('matrixBody');
+        if (filtered.length === 0) {
+          tbody.innerHTML = `
+            <tr>
+              <td colspan="20" class="px-4 py-8 text-center text-sm text-[#2E5266]">
+                Tidak ada peserta yang cocok dengan filter saat ini.
+              </td>
+            </tr>`;
+        } else {
+          tbody.innerHTML = filtered
+            .map((p, rowIdx) => {
+              const m = calcParticipant(p, fee);
+              const monthCells = p.months
+                .map(
+                  (st, mIdx) => `
+                  <td class="px-1 py-2 text-center">
+                    <button
+                      type="button"
+                      data-pid="${esc(p.id)}"
+                      data-midx="${mIdx}"
+                      title="Klik untuk ubah status (${MONTHS[mIdx]}), klik kanan untuk pilih langsung"
+                      class="month-cell w-14 py-1.5 rounded-lg text-[11px] font-semibold transition cursor-pointer ${statusCellClass(st)}"
+                    >${st}</button>
+                  </td>`
+                )
+                .join('');
+
+              const badgeCls =
+                m.status === 'Lunas'
+                  ? 'bg-emerald-100 text-emerald-800'
+                  : 'bg-rose-100 text-rose-800';
+
+              return `
+                <tr class="hover:bg-[#F6F9FA]">
+                  <td class="sticky left-0 z-10 bg-white px-3 py-2.5 text-center font-semibold text-[#2E5266]">${rowIdx + 1}</td>
+                  <td class="sticky left-10 z-10 bg-white px-3 py-2.5 font-semibold text-[#1F3A4D] border-r border-[#E6EFF3]">${esc(p.name)}</td>
+                  ${monthCells}
+                  <td class="px-2.5 py-2.5 text-center font-bold text-[#1F3A4D]">${m.lunas}</td>
+                  <td class="px-2.5 py-2.5 text-center font-semibold text-[#2E5266]">${m.aktif}</td>
+                  <td class="px-3 py-2.5 text-right font-semibold text-emerald-700 whitespace-nowrap">${formatRp(m.totalBayar)}</td>
+                  <td class="px-3 py-2.5 text-right font-semibold ${m.tunggakan > 0 ? 'text-rose-700' : 'text-[#2E5266]'} whitespace-nowrap">${formatRp(m.tunggakan)}</td>
+                  <td class="px-3 py-2.5 text-center whitespace-nowrap">
+                    <span class="px-2.5 py-1 rounded-lg text-[11px] font-bold ${badgeCls}">${m.status}</span>
+                  </td>
+                  <td class="px-2.5 py-2.5 text-center">
+                    <button
+                      type="button"
+                      data-del-pid="${esc(p.id)}"
+                      class="del-participant-btn px-2.5 py-1.5 rounded-lg text-[11px] font-semibold text-rose-700 bg-rose-50 hover:bg-rose-100 cursor-pointer"
+                    >
+                      Hapus
+                    </button>
+                  </td>
+                </tr>`;
+            })
+            .join('');
+        }
+
+        // Baris total bawah (dihitung dari seluruh peserta periode berjalan)
+        const monthTotalsHtml = agg.monthStats
+          .map((ms) => `<td class="px-1 py-3 text-center">${ms.lunas}</td>`)
+          .join('');
+
+        document.getElementById('matrixFoot').innerHTML = `
+          <tr>
+            <td class="sticky left-0 z-10 bg-[#E6EFF3] px-3 py-3 text-center">—</td>
+            <td class="sticky left-10 z-10 bg-[#E6EFF3] px-3 py-3 border-r border-[#2E5266]/20">TOTAL (Lunas/Bln)</td>
+            ${monthTotalsHtml}
+            <td class="px-2.5 py-3 text-center">${agg.totalLunas}</td>
+            <td class="px-2.5 py-3 text-center">${agg.totalAktif}</td>
+            <td class="px-3 py-3 text-right whitespace-nowrap">${formatRp(agg.totalBayar)}</td>
+            <td class="px-3 py-3 text-right whitespace-nowrap">${formatRp(agg.totalTunggakan)}</td>
+            <td class="px-3 py-3 text-center whitespace-nowrap">${agg.achievementPct}%</td>
+            <td class="px-2.5 py-3 text-center">—</td>
+          </tr>`;
+      }
+
+      // Render Tab 2: Log Pembayaran
+      function renderLog() {
+        const yearData = getYearData();
+        const agg = calcAggregates(yearData);
+
+        // Isi dropdown peserta
+        const pSelect = document.getElementById('logParticipant');
+        const prevPid = pSelect.value;
+        pSelect.innerHTML = yearData.participants
+          .map((p) => `<option value="${esc(p.id)}">${esc(p.name)}</option>`)
+          .join('');
+        if (yearData.participants.some((p) => p.id === prevPid)) {
+          pSelect.value = prevPid;
+        }
+
+        // Isi dropdown bulan jika belum terisi
+        const mSelect = document.getElementById('logMonth');
+        if (mSelect.options.length === 0) {
+          mSelect.innerHTML = MONTHS.map((m, i) => `<option value="${i}">${m}</option>`).join('');
+        }
+
+        const totalRecorded = yearData.logs.reduce((sum, item) => sum + (Number(item.amount) || 0), 0);
+        const diff = totalRecorded - agg.totalBayar;
+
+        document.getElementById('logTotalRecorded').textContent = formatRp(totalRecorded);
+        document.getElementById('logRekapRef').textContent = formatRp(agg.totalBayar);
+        document.getElementById('logCountBadge').textContent = `${yearData.logs.length} transaksi`;
+
+        const diffBadge = document.getElementById('logDiffBadge');
+        if (diff === 0) {
+          diffBadge.textContent = 'Cocok (Rp0)';
+          diffBadge.className = 'inline-block mt-1.5 px-2.5 py-1 rounded-lg text-xs font-bold bg-emerald-100 text-emerald-800';
+        } else {
+          const sign = diff > 0 ? '+' : '-';
+          diffBadge.textContent = `Selisih ${sign}${formatRp(Math.abs(diff))}`;
+          diffBadge.className = 'inline-block mt-1.5 px-2.5 py-1 rounded-lg text-xs font-bold bg-amber-100 text-amber-800';
+        }
+
+        const tbody = document.getElementById('logBody');
+        if (yearData.logs.length === 0) {
+          tbody.innerHTML = `
+            <tr>
+              <td colspan="7" class="px-4 py-8 text-center text-sm text-[#2E5266]">
+                Belum ada transaksi tercatat pada periode ${store.activeYear}.
+              </td>
+            </tr>`;
+          return;
+        }
+
+        tbody.innerHTML = yearData.logs
+          .map(
+            (item) => `
+            <tr class="hover:bg-[#F6F9FA]">
+              <td class="px-3 py-2.5 whitespace-nowrap text-[#2E5266]">${esc(item.date)}</td>
+              <td class="px-3 py-2.5 font-semibold text-[#1F3A4D]">${esc(item.participantName)}</td>
+              <td class="px-3 py-2.5 font-medium text-[#2E5266]">${MONTHS[item.monthIdx] || '-'}</td>
+              <td class="px-3 py-2.5 text-right font-semibold text-emerald-700 whitespace-nowrap">${formatRp(item.amount)}</td>
+              <td class="px-3 py-2.5">
+                <span class="px-2 py-0.5 rounded-md text-xs font-semibold bg-[#E6EFF3] text-[#1F3A4D]">${esc(item.method)}</span>
+              </td>
+              <td class="px-3 py-2.5 text-[#2E5266]">${esc(item.note || '—')}</td>
+              <td class="px-3 py-2.5 text-center">
+                <button
+                  type="button"
+                  data-del-log="${esc(item.id)}"
+                  class="del-log-btn px-2.5 py-1.5 rounded-lg text-xs font-semibold text-rose-700 bg-rose-50 hover:bg-rose-100 cursor-pointer"
+                >
+                  Hapus
+                </button>
+              </td>
+            </tr>`
+          )
+          .join('');
+      }
+
+      // Render Tab 3: Ringkasan & Grafik SVG Responsif
+      function renderRingkasan() {
+        const yearData = getYearData();
+        const agg = calcAggregates(yearData);
+
+        let sumLunas = 0;
+        let sumBelum = 0;
+        let sumIzin = 0;
+
+        document.getElementById('summaryBody').innerHTML = agg.monthStats
+          .map((ms) => {
+            sumLunas += ms.lunas;
+            sumBelum += ms.belum;
+            sumIzin += ms.izin;
+            return `
+              <tr class="hover:bg-[#F6F9FA]">
+                <td class="px-4 py-2.5 font-semibold text-[#1F3A4D]">${ms.label} ${store.activeYear}</td>
+                <td class="px-3 py-2.5 text-center font-semibold text-emerald-700">${ms.lunas}</td>
+                <td class="px-3 py-2.5 text-center font-semibold text-rose-700">${ms.belum}</td>
+                <td class="px-3 py-2.5 text-center font-semibold text-amber-700">${ms.izin}</td>
+                <td class="px-4 py-2.5 text-right font-semibold text-[#1F3A4D] whitespace-nowrap">${formatRp(ms.terkumpul)}</td>
+                <td class="px-4 py-2.5 text-right text-[#2E5266] whitespace-nowrap">${formatRp(ms.targetAktif)}</td>
+              </tr>`;
+          })
+          .join('');
+
+        document.getElementById('summaryFoot').innerHTML = `
+          <tr>
+            <td class="px-4 py-3">TOTAL</td>
+            <td class="px-3 py-3 text-center">${sumLunas}</td>
+            <td class="px-3 py-3 text-center">${sumBelum}</td>
+            <td class="px-3 py-3 text-center">${sumIzin}</td>
+            <td class="px-4 py-3 text-right whitespace-nowrap">${formatRp(agg.totalBayar)}</td>
+            <td class="px-4 py-3 text-right whitespace-nowrap">${formatRp(agg.totalTargetAktif)}</td>
+          </tr>`;
+
+        renderBarChart(agg.monthStats);
+      }
+
+      // Menggambar grafik batang berkelompok dengan SVG responsif
+      function renderBarChart(monthStats) {
+        const container = document.getElementById('chartContainer');
+        const tooltip = document.getElementById('chartTooltip');
+        const width = Math.max(320, container.clientWidth || 760);
+        const height = width < 520 ? 250 : 300;
+        const pad = { top: 18, right: 16, bottom: 34, left: 66 };
+        const plotW = width - pad.left - pad.right;
+        const plotH = height - pad.top - pad.bottom;
+
+        const maxVal = Math.max(
+          1,
+          ...monthStats.map((m) => Math.max(m.terkumpul, m.targetAktif))
+        );
+
+        const ticks = 4;
+        const gridLines = [];
+        for (let i = 0; i <= ticks; i += 1) {
+          const val = Math.round((maxVal / ticks) * i);
+          const y = pad.top + plotH - (val / maxVal) * plotH;
+          gridLines.push(`
+            <line x1="${pad.left}" y1="${y}" x2="${width - pad.right}" y2="${y}" stroke="#E6EFF3" stroke-width="1" />
+            <text x="${pad.left - 8}" y="${y + 4}" text-anchor="end" font-size="11" fill="#2E5266">${val >= 1000 ? Math.round(val / 1000) + 'rb' : val}</text>
+          `);
+        }
+
+        const slotW = plotW / monthStats.length;
+        const barW = Math.max(6, Math.min(20, slotW * 0.34));
+        const gap = Math.max(2, Math.min(5, slotW * 0.08));
+
+        const bars = monthStats
+          .map((ms, idx) => {
+            const cx = pad.left + slotW * idx + slotW / 2;
+            const hCol = (ms.terkumpul / maxVal) * plotH;
+            const hTgt = (ms.targetAktif / maxVal) * plotH;
+            const xCol = cx - barW - gap / 2;
+            const xTgt = cx + gap / 2;
+            const yCol = pad.top + plotH - hCol;
+            const yTgt = pad.top + plotH - hTgt;
+
+            return `
+              <g class="chart-group cursor-pointer" data-idx="${idx}">
+                <rect x="${pad.left + slotW * idx}" y="${pad.top}" width="${slotW}" height="${plotH}" fill="transparent" />
+                <rect x="${xCol}" y="${yCol}" width="${barW}" height="${Math.max(0, hCol)}" rx="4" fill="#1F3A4D" />
+                <rect x="${xTgt}" y="${yTgt}" width="${barW}" height="${Math.max(0, hTgt)}" rx="4" fill="#9BB7C6" />
+                <text x="${cx}" y="${height - 10}" text-anchor="middle" font-size="11" font-weight="600" fill="#1F3A4D">${ms.label}</text>
+              </g>`;
+          })
+          .join('');
+
+        container.innerHTML = `
+          <svg viewBox="0 0 ${width} ${height}" class="w-full h-auto block" role="img" aria-label="Grafik perbandingan iuran terkumpul dan target aktif">
+            ${gridLines.join('')}
+            <line x1="${pad.left}" y1="${pad.top + plotH}" x2="${width - pad.right}" y2="${pad.top + plotH}" stroke="#2E5266" stroke-opacity="0.3" />
+            ${bars}
+          </svg>`;
+
+        function showChartTip(idx, evt) {
+          const ms = monthStats[idx];
+          if (!ms) return;
+          tooltip.innerHTML = `
+            <div class="font-bold">${ms.label} ${store.activeYear}</div>
+            <div class="mt-0.5">Terkumpul: <strong>${formatRp(ms.terkumpul)}</strong></div>
+            <div>Target Aktif: <strong>${formatRp(ms.targetAktif)}</strong></div>
+            <div class="text-[#E6EFF3]/80 mt-0.5">Lunas ${ms.lunas} • Belum ${ms.belum} • Izin ${ms.izin}</div>
+          `;
+          tooltip.classList.remove('hidden');
+          const box = container.getBoundingClientRect();
+          const relX = (evt.clientX || box.left + box.width / 2) - box.left;
+          const relY = (evt.clientY || box.top + 40) - box.top;
+          const left = Math.min(Math.max(8, relX + 12), Math.max(8, box.width - 195));
+          const top = Math.max(8, relY - 76);
+          tooltip.style.left = left + 'px';
+          tooltip.style.top = top + 'px';
+        }
+
+        container.querySelectorAll('.chart-group').forEach((g) => {
+          const idx = Number(g.getAttribute('data-idx'));
+          g.addEventListener('mousemove', (e) => showChartTip(idx, e));
+          g.addEventListener('click', (e) => showChartTip(idx, e));
+          g.addEventListener('mouseleave', () => tooltip.classList.add('hidden'));
+        });
+      }
+
+      // Render seluruh tampilan & sinkronkan input header
+      function renderAll() {
+        const yearData = getYearData();
+        document.getElementById('feeInput').value = yearData.fee;
+        document.getElementById('yearInput').value = store.activeYear;
+        renderRekap();
+        renderLog();
+        renderRingkasan();
+      }
+
+      // Ganti tab aktif
+      function switchTab(tab) {
+        activeTab = tab;
+        document.querySelectorAll('.tab-btn').forEach((btn) => {
+          const isActive = btn.getAttribute('data-tab') === tab;
+          btn.className = isActive
+            ? 'tab-btn px-4 py-2.5 rounded-xl text-sm font-semibold transition cursor-pointer bg-white text-[#1F3A4D] shadow-sm'
+            : 'tab-btn px-4 py-2.5 rounded-xl text-sm font-semibold transition cursor-pointer bg-[#2E5266] text-[#E6EFF3] hover:bg-white/15';
+        });
+        document.getElementById('panel-rekap').classList.toggle('hidden', tab !== 'rekap');
+        document.getElementById('panel-log').classList.toggle('hidden', tab !== 'log');
+        document.getElementById('panel-ringkasan').classList.toggle('hidden', tab !== 'ringkasan');
+        if (tab === 'ringkasan') {
+          renderRingkasan();
+        }
+      }
+
+      // Mengubah status satu sel bulan
+      function setMonthStatus(participantId, monthIdx, nextStatus) {
+        const yearData = getYearData();
+        const participant = yearData.participants.find((p) => p.id === participantId);
+        if (!participant) return;
+        participant.months[monthIdx] = nextStatus;
+        saveStore();
+        renderAll();
+      }
+
+      // Siklus Lunas -> Belum -> Izin
+      function cycleMonthStatus(participantId, monthIdx) {
+        const yearData = getYearData();
+        const participant = yearData.participants.find((p) => p.id === participantId);
+        if (!participant) return;
+        const current = participant.months[monthIdx];
+        const nextIdx = (STATUS_CYCLE.indexOf(current) + 1) % STATUS_CYCLE.length;
+        setMonthStatus(participantId, monthIdx, STATUS_CYCLE[nextIdx]);
+      }
+
+      // Unduh file CSV
+      function downloadCsv(filename, rows) {
+        const csv = rows
+          .map((row) =>
+            row
+              .map((cell) => '"' + String(cell ?? '').replace(/"/g, '""') + '"')
+              .join(',')
+          )
+          .join('\r\n');
+        const blob = new Blob(['\uFEFF' + csv], { type: 'text/csv;charset=utf-8;' });
+        const url = URL.createObjectURL(blob);
+        const link = document.createElement('a');
+        link.href = url;
+        link.download = filename;
+        document.body.appendChild(link);
+        link.click();
+        document.body.removeChild(link);
+        URL.revokeObjectURL(url);
+      }
+
+      // Salin teks ke clipboard menggunakan document.execCommand('copy')
+      function copyTextLegacy(text) {
+        const ta = document.createElement('textarea');
+        ta.value = text;
+        ta.setAttribute('readonly', '');
+        ta.style.position = 'fixed';
+        ta.style.opacity = '0';
+        document.body.appendChild(ta);
+        ta.select();
+        let ok = false;
+        try {
+          ok = document.execCommand('copy');
+        } catch (err) {
+          ok = false;
+        }
+        document.body.removeChild(ta);
+        return ok;
+      }
+
+      // Membangun ringkasan tagihan WhatsApp
+      function buildWhatsAppSummary() {
+        const yearData = getYearData();
+        const fee = Number(yearData.fee) || 0;
+        const agg = calcAggregates(yearData);
+        const lines = [
+          `*Rekap Iuran Badminton — Culinary & Sports (${store.activeYear})*`,
+          `Iuran/bulan: ${formatRp(fee)}`,
+          `Terkumpul: ${formatRp(agg.totalBayar)} / ${formatRp(agg.totalTargetAktif)} (${agg.achievementPct}%)`,
+          `Sisa tunggakan: ${formatRp(agg.totalTunggakan)}`,
+          '',
+          '*Daftar Tagihan:*',
+        ];
+
+        const arrearsList = [];
+        yearData.participants.forEach((p) => {
+          const m = calcParticipant(p, fee);
+          if (m.tunggakan > 0) {
+            const unpaidMonths = p.months
+              .map((st, idx) => (st === 'Belum' ? MONTHS[idx] : null))
+              .filter(Boolean)
+              .join(', ');
+            arrearsList.push(`- ${p.name}: ${formatRp(m.tunggakan)} (${unpaidMonths})`);
+          }
+        });
+
+        if (arrearsList.length === 0) {
+          lines.push('Semua peserta sudah lunas untuk bulan aktif.');
+        } else {
+          lines.push(...arrearsList);
+        }
+
+        lines.push('', 'Status Izin tidak dihitung sebagai tunggakan. Terima kasih!');
+        return lines.join('\n');
+      }
+
+      // Event listener tab
+      document.querySelectorAll('.tab-btn').forEach((btn) => {
+        btn.addEventListener('click', () => switchTab(btn.getAttribute('data-tab')));
+      });
+
+      // Ubah nominal iuran
+      document.getElementById('feeInput').addEventListener('change', (e) => {
+        const val = Math.max(0, Number(e.target.value) || 0);
+        const yearData = getYearData();
+        yearData.fee = val;
+        document.getElementById('logAmount').value = val;
+        saveStore();
+        renderAll();
+      });
+
+      // Ubah tahun periode
+      document.getElementById('yearInput').addEventListener('change', (e) => {
+        const yr = Math.min(2040, Math.max(2020, Math.round(Number(e.target.value) || DEFAULT_YEAR)));
+        store.activeYear = yr;
+        const yearData = getYearData();
+        document.getElementById('logAmount').value = yearData.fee;
+        saveStore();
+        renderAll();
+        showToast(`Beralih ke periode ${yr}`);
+      });
+
+      // Tambah peserta
+      document.getElementById('addParticipantForm').addEventListener('submit', (e) => {
+        e.preventDefault();
+        const input = document.getElementById('newParticipantInput');
+        const name = input.value.trim();
+        if (!name) return;
+        const yearData = getYearData();
+        const duplicate = yearData.participants.some((p) => p.name.toLowerCase() === name.toLowerCase());
+        if (duplicate) {
+          showToast('Nama peserta sudah ada di daftar.');
+          return;
+        }
+        yearData.participants.push({
+          id: 'p_' + Date.now() + '_' + Math.random().toString(36).slice(2, 6),
+          name,
+          months: Array(12).fill('Belum'),
+        });
+        input.value = '';
+        saveStore();
+        renderAll();
+        showToast(`${name} ditambahkan.`);
+      });
+
+      // Filter pencarian & status
+      document.getElementById('searchInput').addEventListener('input', renderRekap);
+      document.getElementById('statusFilter').addEventListener('change', renderRekap);
+
+      // Klik & klik kanan pada matriks
+      const matrixBody = document.getElementById('matrixBody');
+      const popover = document.getElementById('statusPopover');
+
+      matrixBody.addEventListener('click', (e) => {
+        const cellBtn = e.target.closest('.month-cell');
+        if (cellBtn) {
+          cycleMonthStatus(cellBtn.getAttribute('data-pid'), Number(cellBtn.getAttribute('data-midx')));
+          return;
+        }
+        const delBtn = e.target.closest('.del-participant-btn');
+        if (delBtn) {
+          const pid = delBtn.getAttribute('data-del-pid');
+          const yearData = getYearData();
+          const target = yearData.participants.find((p) => p.id === pid);
+          if (!target) return;
+          openConfirm(
+            'Hapus Peserta',
+            `Hapus "${target.name}" dari rekap periode ${store.activeYear}?`,
+            () => {
+              yearData.participants = yearData.participants.filter((p) => p.id !== pid);
+              saveStore();
+              renderAll();
+              showToast(`${target.name} dihapus.`);
+            }
+          );
+        }
+      });
+
+      matrixBody.addEventListener('contextmenu', (e) => {
+        const cellBtn = e.target.closest('.month-cell');
+        if (!cellBtn) return;
+        e.preventDefault();
+        popoverTarget = {
+          pid: cellBtn.getAttribute('data-pid'),
+          midx: Number(cellBtn.getAttribute('data-midx')),
+        };
+        popover.style.left = Math.min(window.innerWidth - 210, e.clientX) + 'px';
+        popover.style.top = Math.min(window.innerHeight - 54, e.clientY) + 'px';
+        popover.classList.remove('hidden');
+      });
+
+      popover.addEventListener('click', (e) => {
+        const pick = e.target.closest('[data-pick]');
+        if (!pick || !popoverTarget) return;
+        setMonthStatus(popoverTarget.pid, popoverTarget.midx, pick.getAttribute('data-pick'));
+        popover.classList.add('hidden');
+        popoverTarget = null;
+      });
+
+      document.addEventListener('click', (e) => {
+        if (!popover.contains(e.target)) {
+          popover.classList.add('hidden');
+        }
+      });
+
+      // Submit form Log Pembayaran
+      document.getElementById('logForm').addEventListener('submit', (e) => {
+        e.preventDefault();
+        const yearData = getYearData();
+        const pid = document.getElementById('logParticipant').value;
+        const participant = yearData.participants.find((p) => p.id === pid);
+        if (!participant) {
+          showToast('Tambahkan peserta terlebih dahulu.');
+          return;
+        }
+        const monthIdx = Number(document.getElementById('logMonth').value) || 0;
+        const amount = Math.max(0, Number(document.getElementById('logAmount').value) || 0);
+        const date = document.getElementById('logDate').value || new Date().toISOString().slice(0, 10);
+        const method = document.getElementById('logMethod').value;
+        const note = document.getElementById('logNote').value.trim();
+        const autoLunas = document.getElementById('logAutoLunas').checked;
+
+        yearData.logs.unshift({
+          id: 'log_' + Date.now() + '_' + Math.random().toString(36).slice(2, 6),
+          date,
+          participantId: participant.id,
+          participantName: participant.name,
+          monthIdx,
+          amount,
+          method,
+          note,
+        });
+
+        if (autoLunas) {
+          participant.months[monthIdx] = 'Lunas';
+        }
+
+        document.getElementById('logNote').value = '';
+        saveStore();
+        renderAll();
+        showToast(`Pembayaran ${participant.name} (${MONTHS[monthIdx]}) tersimpan.`);
+      });
+
+      // Hapus baris log
+      document.getElementById('logBody').addEventListener('click', (e) => {
+        const btn = e.target.closest('.del-log-btn');
+        if (!btn) return;
+        const logId = btn.getAttribute('data-del-log');
+        const yearData = getYearData();
+        yearData.logs = yearData.logs.filter((item) => item.id !== logId);
+        saveStore();
+        renderAll();
+        showToast('Transaksi dihapus.');
+      });
+
+      // Salin ringkasan WA
+      document.getElementById('copyWaBtn').addEventListener('click', () => {
+        const text = buildWhatsAppSummary();
+        const ok = copyTextLegacy(text);
+        showToast(ok ? 'Ringkasan WA disalin ke clipboard.' : 'Gagal menyalin ringkasan.');
+      });
+
+      // Ekspor CSV Rekap
+      document.getElementById('exportRekapBtn').addEventListener('click', () => {
+        const yearData = getYearData();
+        const fee = Number(yearData.fee) || 0;
+        const header = ['Peserta', ...MONTHS, 'Lunas (Bln)', 'Aktif (Bln)', 'Total Bayar', 'Tunggakan', 'Status'];
+        const rows = [
+          header,
+          ...yearData.participants.map((p) => {
+            const m = calcParticipant(p, fee);
+            return [p.name, ...p.months, m.lunas, m.aktif, m.totalBayar, m.tunggakan, m.status];
+          }),
+        ];
+        downloadCsv(`rekap_iuran_badminton_${store.activeYear}.csv`, rows);
+        showToast('CSV Rekap diunduh.');
+      });
+
+      // Ekspor CSV Log
+      document.getElementById('exportLogBtn').addEventListener('click', () => {
+        const yearData = getYearData();
+        const rows = [
+          ['Tanggal Bayar', 'Nama Peserta', 'Bulan', 'Nominal', 'Metode', 'Catatan'],
+          ...yearData.logs.map((item) => [
+            item.date,
+            item.participantName,
+            MONTHS[item.monthIdx] || '',
+            item.amount,
+            item.method,
+            item.note || '',
+          ]),
+        ];
+        downloadCsv(`log_pembayaran_badminton_${store.activeYear}.csv`, rows);
+        showToast('CSV Log diunduh.');
+      });
+
+      // Reset Data
+      document.getElementById('openResetBtn').addEventListener('click', () => {
+        openConfirm(
+          'Reset Data Periode',
+          `Kembalikan daftar 12 peserta awal, status bulan, dan log periode ${store.activeYear} ke pengaturan awal?`,
+          () => {
+            store.years[String(store.activeYear)] = createDefaultYearData(DEFAULT_FEE);
+            saveStore();
+            document.getElementById('logAmount').value = DEFAULT_FEE;
+            renderAll();
+            showToast(`Data periode ${store.activeYear} direset.`);
+          }
+        );
+      });
+
+      document.getElementById('confirmCancelBtn').addEventListener('click', closeConfirm);
+      document.getElementById('confirmOkBtn').addEventListener('click', () => {
+        const fn = confirmAction;
+        closeConfirm();
+        if (fn) fn();
+      });
+
+      // Redraw grafik saat ukuran layar berubah
+      window.addEventListener('resize', () => {
+        if (activeTab === 'ringkasan') {
+          renderRingkasan();
+        }
+      });
+
+      // Inisialisasi awal
+      const initialYear = getYearData();
+      document.getElementById('logDate').value = new Date().toISOString().slice(0, 10);
+      document.getElementById('logAmount').value = initialYear.fee;
+      renderAll();
+    })();
+  </script>
+</body>
+</html>
