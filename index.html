@@ -144,7 +144,7 @@
 
       state.set(keyOf(peserta, bulan), next);
       render();
-
+      
       const { error } = await db
         .from("iuran_badminton")
         .upsert({ tahun, peserta, bulan, status: next }, { onConflict: "tahun,peserta,bulan" });
@@ -159,11 +159,15 @@
     }
 
     function render() {
+      document.getElementById("theadRow").innerHTML =
+        `<th class="name">Peserta</th>` +
+        BULAN.map((b) => `<th>${b}</th>`).join("") +
+        `<th>Bayar</th>`;
       const nominal = getNominal();
       document.getElementById("theadRow").innerHTML =
         `<th class="name">Peserta</th>` +
         BULAN.map((b) => `<th>${b}</th>`).join("") +
-        `<th>Bayar</th><th>Tunggakan</th>`;
+        `<th>Bayar</th>`;
 
       const tbody = document.getElementById("tbody");
       tbody.innerHTML = "";
@@ -196,10 +200,6 @@
         const tdBayar = document.createElement("td");
         tdBayar.className = "num";
         tdBayar.textContent = rp(lunas * nominal);
-
-        const tdTunggakan = document.createElement("td");
-        tdTunggakan.className = "num";
-        tdTunggakan.textContent = rp(Math.max(0, aktif - lunas) * nominal);
 
         tr.append(tdBayar, tdTunggakan);
         tbody.appendChild(tr);
