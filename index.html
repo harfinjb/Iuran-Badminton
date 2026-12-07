@@ -5,6 +5,9 @@
   <meta name="viewport" content="width=device-width, initial-scale=1.0" />
   <title>Iuran Badminton — Culinary and Sports</title>
   <link rel="manifest" href="manifest.webmanifest" />
+  <link rel="preconnect" href="https://fonts.googleapis.com" />
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
+  <link href="https://fonts.googleapis.com/css2?family=Barlow+Condensed:ital,wght@0,700;1,800&display=swap" rel="stylesheet" />
   <meta name="theme-color" content="#1f3a4d" />
   <script src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2"></script>
   <style>
@@ -47,10 +50,33 @@
         padding: 14px;
         background-position: center 46%;
       }
-      .top h1 {
-        font-size: 18px;
-        text-shadow: 0 1px 4px rgba(0, 0, 0, 0.55);
-      }
+      .hero-title {
+      display: flex;
+      flex-direction: column;
+      gap: 2px;
+    }
+
+    .top h1 {
+      margin: 0;
+      font-family: "Barlow Condensed", sans-serif;
+      font-style: italic;
+      font-weight: 800;
+      font-size: clamp(28px, 4.4vw, 44px);
+      line-height: 0.95;
+      letter-spacing: 0.03em;
+      text-transform: uppercase;
+      color: #fff;
+      text-shadow: 0 3px 12px rgba(0, 0, 0, 0.55);
+    }
+
+    .hero-sub {
+      font-size: 11px;
+      font-weight: 600;
+      letter-spacing: 0.16em;
+      text-transform: uppercase;
+      color: #d9f99d;
+      text-shadow: 0 1px 4px rgba(0, 0, 0, 0.6);
+    }
     }
     .top h1 { margin: 0; font-size: 20px; }
     .top p { margin: 4px 0 0; font-size: 13px; opacity: .85; }
@@ -119,10 +145,11 @@
 <body>
   <div class="wrap">
     <div class="top">
-      <div>
-        <h1>Culinary & Sports Finance Hub</h1>
+      <div class="hero-title">
+        <h1>Culinary &amp; Sports</h1>
+        <span class="hero-sub">Finance Hub · Kas Badminton</span>
       </div>
-      <div id="modeBadge" style="font-size:13px;font-weight:600;">Mode Lihat</div>
+      <span id="roleBadge">Mode Lihat</span>
     </div>
 
     <div class="bar">
