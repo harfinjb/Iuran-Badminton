@@ -68,7 +68,7 @@
 
     <div class="bar">
       <label>Tahun <input id="tahun" type="number" value="2027" min="2024" max="2035" /></label>
-      <label>Iuran/bln (Rp) <input id="nominal" type="number" value="100000" step="5000" min="0" /></label>
+      <label>Iuran/bln (Rp) <input id="nominal" type="text" inputmode="numeric" value="100.000" /></label>
       <button class="ghost" id="btnWa" type="button">Salin Ringkasan WA</button>
       <span class="msg" id="info">Memuat data...</span>
     </div>
@@ -92,6 +92,7 @@
   </div>
 
   <script>
+    const getNominal = () => Number(document.getElementById("nominal").value.replace(/\D/g, "")) || 0;
     const SUPABASE_URL = "https://obdinnsgyqqmtauvcqxx.supabase.co";
     const SUPABASE_ANON_KEY = "sb_publishable_RYWjaMC-juIgqWM2nF9BWQ_gKByOkzq";
     const PESERTA = [
@@ -158,7 +159,7 @@
     }
 
     function render() {
-      const nominal = Number(document.getElementById("nominal").value) || 0;
+      const nominal = getNominal();
       document.getElementById("theadRow").innerHTML =
         `<th class="name">Peserta</th>` +
         BULAN.map((b) => `<th>${b}</th>`).join("") +
@@ -248,7 +249,11 @@
     };
 
     document.getElementById("tahun").onchange = loadData;
-    document.getElementById("nominal").oninput = render;
+    document.getElementById("nominal").oninput = (e) => {
+      const digits = e.target.value.replace(/\D/g, "");
+      e.target.value = digits ? Number(digits).toLocaleString("id-ID") : "";
+      render();
+    };
 
     (async () => {
       const { data } = await db.auth.getSession();
