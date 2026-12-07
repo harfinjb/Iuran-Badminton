@@ -31,7 +31,8 @@
     .wrap { max-width: 1120px; margin: 0 auto; padding: 16px; }
 
     .top {
-      min-height: clamp(210px, 30vw, 340px);
+      aspect-ratio: 16 / 9;
+      max-height: 612px;
       background:
         linear-gradient(180deg, rgba(20, 38, 52, 0.14) 0%, rgba(20, 38, 52, 0.32) 58%, rgba(20, 38, 52, 0.84) 100%),
         url("bg-grup.jpeg") center 50% / cover no-repeat;
@@ -153,7 +154,6 @@
     @media (max-width: 640px) {
       .wrap { padding: 10px; }
       .top {
-        min-height: 200px;
         padding: 14px;
         background-position: center 48%;
       }
